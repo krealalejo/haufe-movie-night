@@ -1,5 +1,9 @@
 import type { Db } from 'mongodb';
 
 export async function ensureIndexes(db: Db): Promise<void> {
-  await db.collection('members').createIndex({ tokenHash: 1 }, { unique: true });
+  await Promise.all([
+    db.collection('members').createIndex({ tokenHash: 1 }, { unique: true }),
+    db.collection('lists').createIndex({ inviteCode: 1 }, { unique: true }),
+    db.collection('lists').createIndex({ 'members.id': 1, createdAt: -1 }),
+  ]);
 }

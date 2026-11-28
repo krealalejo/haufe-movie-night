@@ -41,3 +41,51 @@ export interface MovieDetail extends MovieSummary {
   providersLink: string | null;
   region: string;
 }
+
+export interface Watched {
+  at: string;
+  by: Member;
+  rating: number | null;
+}
+
+export interface ListItem {
+  tmdbId: number;
+  title: string;
+  year: number | null;
+  posterUrl: string | null;
+  runtime: number | null;
+  tmdbRating: number | null;
+  genres: string[];
+  tags: string[];
+  note: string;
+  addedBy: Member;
+  addedAt: string;
+  watched: Watched | null;
+}
+
+export interface WatchList {
+  id: string;
+  name: string;
+  inviteCode: string;
+  members: Member[];
+  items: ListItem[];
+}
+
+export interface ListSummary {
+  id: string;
+  name: string;
+  memberCount: number;
+  pendingCount: number;
+  watchedCount: number;
+}
+
+export interface InvitePreview {
+  name: string;
+  memberCount: number;
+}
+
+export interface TonightPicks {
+  picks: ListItem[];
+  surprise: ListItem | null;
+  candidates: number;
+}
