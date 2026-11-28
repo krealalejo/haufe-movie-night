@@ -1,26 +1,24 @@
 import request from 'supertest';
 import { z } from 'zod';
-import { createApp } from './app.js';
-
-const noDb = () => Promise.reject(new Error('no db in this test'));
+import { buildApp } from './test/app.js';
 import { errorHandler, HttpError } from './http/errors.js';
 import express from 'express';
 
 describe('createApp', () => {
   it('answers the health check', async () => {
-    const res = await request(createApp({ getDb: noDb })).get('/api/health');
+    const res = await request(buildApp()).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
 
   it('returns 404 json for unknown routes', async () => {
-    const res = await request(createApp({ getDb: noDb })).get('/api/nope');
+    const res = await request(buildApp()).get('/api/nope');
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'Not found' });
   });
 
   it('rejects malformed json bodies', async () => {
-    const res = await request(createApp({ getDb: noDb }))
+    const res = await request(buildApp())
       .post('/api/health')
       .set('Content-Type', 'application/json')
       .send('{bad');

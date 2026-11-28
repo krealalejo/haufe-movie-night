@@ -1,10 +1,13 @@
 import express from 'express';
 import type { DbProvider } from './db/mongo.js';
 import { errorHandler, notFound } from './http/errors.js';
+import type { MovieService } from './movies/service.js';
 import { membersRouter } from './routes/members.js';
+import { moviesRouter } from './routes/movies.js';
 
 export interface AppDeps {
   getDb: DbProvider;
+  movies: MovieService;
 }
 
 export function createApp(deps: AppDeps) {
@@ -17,6 +20,7 @@ export function createApp(deps: AppDeps) {
     res.json({ status: 'ok' });
   });
   api.use(membersRouter(deps.getDb));
+  api.use(moviesRouter(deps.getDb, deps.movies));
 
   app.use('/api', api);
   app.use(notFound);

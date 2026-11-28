@@ -1,15 +1,15 @@
 import request from 'supertest';
-import { createApp } from '../app.js';
-import { bearer, signUp } from '../test/app.js';
+import type { Express } from 'express';
+import { bearer, buildApp, signUp } from '../test/app.js';
 import { startTestDb, type TestDb } from '../test/mongo.js';
 
 describe('members routes', () => {
   let testDb: TestDb;
-  let app: ReturnType<typeof createApp>;
+  let app: Express;
 
   beforeAll(async () => {
     testDb = await startTestDb();
-    app = createApp({ getDb: testDb.getDb });
+    app = buildApp({ getDb: testDb.getDb });
   });
 
   afterEach(() => testDb.reset());
