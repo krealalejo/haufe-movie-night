@@ -9,7 +9,7 @@ import { pickTonight } from '../lists/picker.js';
 import { listsRepository, toListSummary, toWatchList } from '../lists/repository.js';
 import { tagsSchema } from '../lists/tags.js';
 import type { MovieService } from '../movies/service.js';
-import { UpstreamError } from '../movies/fetchJson.js';
+import { toHttpError } from '../movies/upstream.js';
 
 const listParams = z.object({ listId: z.string().min(1) });
 const itemParams = listParams.extend({ tmdbId: z.coerce.number().int().positive() });
@@ -96,12 +96,7 @@ export function listsRouter(getDb: DbProvider, movies: MovieService): Router {
     if (existing.items.some((item) => item.tmdbId === body.tmdbId)) {
       throw new HttpError(409, 'This movie is already on the list');
     }
-    const movie = await movies.details(body.tmdbId).catch((error: unknown) => {
-      if (error instanceof UpstreamError && error.status === 404) {
-        throw new HttpError(404, 'Movie not found');
-      }
-      throw new HttpError(502, 'The movie database is not answering right now. Try again shortly.');
-    });
+    const movie = await movies.details(body.tmdbId).catch(toHttpError);
     const doc = await lists.addItem(listId, member, { movie, tags: body.tags, note: body.note });
     if (!doc) {
       throw new HttpError(409, 'This movie is already on the list');
