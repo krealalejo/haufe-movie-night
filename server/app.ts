@@ -1,7 +1,13 @@
 import express from 'express';
+import type { DbProvider } from './db/mongo.js';
 import { errorHandler, notFound } from './http/errors.js';
+import { membersRouter } from './routes/members.js';
 
-export function createApp() {
+export interface AppDeps {
+  getDb: DbProvider;
+}
+
+export function createApp(deps: AppDeps) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '50kb' }));
@@ -10,6 +16,7 @@ export function createApp() {
   api.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  api.use(membersRouter(deps.getDb));
 
   app.use('/api', api);
   app.use(notFound);
