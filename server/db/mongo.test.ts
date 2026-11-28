@@ -1,24 +1,16 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { randomUUID } from 'node:crypto';
+import { testMongoUri } from '../test/mongo.js';
 import { createDbProvider } from './mongo.js';
 
 describe('createDbProvider', () => {
-  let server: MongoMemoryServer;
-
-  beforeAll(async () => {
-    server = await MongoMemoryServer.create();
-  });
-
-  afterAll(async () => {
-    await server.stop();
-  });
-
   it('connects once, reuses the connection and creates indexes', async () => {
-    const getDb = createDbProvider(server.getUri(), 'provider-test');
+    const getDb = createDbProvider(testMongoUri(), `provider-${randomUUID()}`);
     const first = await getDb();
     const second = await getDb();
     expect(second).toBe(first);
     const indexes = await first.collection('members').indexes();
     expect(indexes.some((index) => index.key.tokenHash === 1 && index.unique)).toBe(true);
+    await first.dropDatabase();
     await first.client.close();
   });
 
