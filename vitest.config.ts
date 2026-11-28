@@ -20,6 +20,7 @@ export default defineConfig({
         test: {
           name: 'server',
           environment: 'node',
+          globalSetup: ['./server/test/globalSetup.ts'],
           include: ['server/**/*.test.ts'],
         },
       },
