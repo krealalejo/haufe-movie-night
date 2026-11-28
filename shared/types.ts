@@ -89,3 +89,29 @@ export interface TonightPicks {
   surprise: ListItem | null;
   candidates: number;
 }
+
+export interface Group {
+  id: string;
+  name: string;
+  inviteCode: string;
+  members: Member[];
+}
+
+export interface GroupSummary {
+  id: string;
+  name: string;
+  memberCount: number;
+}
+
+export interface Share {
+  id: string;
+  groupId: string;
+  tmdbId: number;
+  title: string;
+  year: number | null;
+  posterUrl: string | null;
+  comment: string;
+  rating: number | null;
+  sharedBy: Member;
+  sharedAt: string;
+}

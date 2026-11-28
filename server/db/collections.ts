@@ -28,7 +28,24 @@ export interface ListDoc extends MembershipDoc {
   items: ListItemDoc[];
 }
 
+export type GroupDoc = MembershipDoc;
+
+export interface ShareDoc {
+  _id: string;
+  groupId: string;
+  tmdbId: number;
+  title: string;
+  year: number | null;
+  posterUrl: string | null;
+  comment: string;
+  rating: number | null;
+  sharedBy: Member;
+  sharedAt: Date;
+}
+
 export const collections = {
   members: (db: Db) => db.collection<MemberDoc>('members'),
   lists: (db: Db) => db.collection<ListDoc>('lists'),
+  groups: (db: Db) => db.collection<GroupDoc>('groups'),
+  shares: (db: Db) => db.collection<ShareDoc>('shares'),
 };
