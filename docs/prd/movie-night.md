@@ -42,6 +42,9 @@ using only the keyboard.
 - [ ] **Groups (circles)**: create groups ("Office", "High school") joined by invite link. From
       a watched movie, share it to one or more groups with a short comment. Each group has a
       feed; one click adds a feed item to one of your lists.
+- [ ] **Delete my account**: `DELETE /api/me` removes the member, takes them out of every
+      list and group, deletes lists and groups left empty (with their shares) and the member's
+      own shares; movies they added to lists that still have members are kept.
 - [ ] **Identity**: no passwords. A display name and an opaque member token stored in
       `localStorage`; invite links carry an unguessable code. Documented trade-off in README.
 - [ ] **Responsive**: usable from 360px phones to wide desktop screens; desktop is the
@@ -184,3 +187,5 @@ or pushes `main` and never opens PRs.
   against `mongodb-memory-server`, so no external DB is needed to test.
 - `2026-11-28` — Approved. Added: responsive layout, ≥80% coverage gate, SonarQube workflow.
   Removed: README (later). Branch-per-area workflow merged into `main` by the owner.
+- `2026-12-01` — Added at the owner's request: delete-my-account endpoint, also used as the
+  cleanup step of the Postman collection.

@@ -20,3 +20,26 @@ export async function findMemberByToken(db: Db, token: string): Promise<Member |
   const doc = await collections.members(db).findOne({ tokenHash: hashToken(token) });
   return doc ? { id: doc._id, name: doc.name } : null;
 }
+
+export async function deleteMember(db: Db, member: Member): Promise<void> {
+  const lists = collections.lists(db);
+  const groups = collections.groups(db);
+  const shares = collections.shares(db);
+  const leave = { $pull: { members: { id: member.id } } };
+  const empty = { members: { $size: 0 } };
+
+  await collections.members(db).deleteOne({ _id: member.id });
+  await Promise.all([
+    lists.updateMany({ 'members.id': member.id }, leave),
+    groups.updateMany({ 'members.id': member.id }, leave),
+  ]);
+
+  const emptyGroupIds = await groups.distinct('_id', empty);
+  await Promise.all([
+    lists.deleteMany(empty),
+    groups.deleteMany({ _id: { $in: emptyGroupIds } }),
+    shares.deleteMany({
+      $or: [{ groupId: { $in: emptyGroupIds } }, { 'sharedBy.id': member.id }],
+    }),
+  ]);
+}

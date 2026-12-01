@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Movie Night API",
-    "description": "Every Movie Night API endpoint. Run the folders top to bottom: Create member saves the token, Search saves a movie id, and Create list / Create group save their id and invite code for the requests after them. Set baseUrl to http://localhost:3001/api locally or https://<deployment>/api on Vercel.",
+    "description": "Every Movie Night API endpoint. Run the folders top to bottom: Create member saves the token, Search saves a movie id, and Create list / Create group save their id and invite code for the requests after them. The last folder, Cleanup, deletes the member, which removes the lists, groups and shares the run created. Set baseUrl to http://localhost:3001/api locally or https://<deployment>/api on Vercel.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -673,6 +673,35 @@
               "script": {
                 "type": "text/javascript",
                 "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete me (removes test data)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));",
+                  "['token', 'listId', 'listInvite', 'groupId', 'groupInvite'].forEach((key) => pm.collectionVariables.set(key, ''));"
+                ]
               }
             }
           ]
