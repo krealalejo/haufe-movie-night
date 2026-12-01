@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate, formatRuntime, movieHref } from '@/lib/format';
 import { MAX_NOTE_LENGTH } from '@/pages/movie/AddToListForm';
 import type { ListItemResult } from './ListPage';
+import { ShareDialog } from './ShareDialog';
 
 type Mode = 'view' | 'edit' | 'watch';
 
@@ -257,6 +258,7 @@ export function ListItemCard({ item, listId }: Readonly<ListItemCardProps>) {
             Edit tags and note
             <ForTitle title={item.title} />
           </Button>
+          {item.watched && <ShareDialog item={item} />}
           <RemoveButton item={item} fetcher={fetcher} />
         </div>
       )}

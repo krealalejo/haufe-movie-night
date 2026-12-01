@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import type { WatchList } from '../../../shared/types';
 import { expectNoAxeViolations } from '@/test/axe';
 import { mockApi } from '@/test/fetchMock';
-import { fullList, HEAT, listItem, watchList } from '@/test/fixtures';
+import { fullList, GROUPS, HEAT, listItem, share, watchList } from '@/test/fixtures';
 import { renderApp, TEST_SESSION } from '@/test/render';
 
 const ITEM = '/api/lists/list-1/items/348';
@@ -292,5 +292,105 @@ describe('ListPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeInTheDocument();
     expect(screen.getByText('List not found')).toBeInTheDocument();
+  });
+});
+
+describe('Share dialog', () => {
+  async function openShare(extra: Parameters<typeof mockApi>[0] = {}) {
+    const mock = mockList({ 'GET /api/groups': { body: GROUPS }, ...extra });
+    const view = renderApp('/lists/list-1');
+    const card = await findCard('Heat');
+    await view.user.click(card.getByRole('button', { name: 'Share to groups: Heat' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Share Heat' }));
+    await dialog.findByRole('group', { name: 'Groups' });
+    return { ...mock, ...view, dialog };
+  }
+
+  it('is offered only for watched movies', async () => {
+    mockList();
+    renderApp('/lists/list-1');
+
+    const alien = await findCard('Alien');
+    expect(alien.queryByRole('button', { name: /Share to groups/ })).not.toBeInTheDocument();
+  });
+
+  it('shares a watched movie to the chosen groups with a comment and rating', async () => {
+    const { dialog, user, requests } = await openShare({
+      'POST /api/shares': { status: 201, body: [share()] },
+    });
+
+    expect(dialog.getByRole('checkbox', { name: 'Office film club' })).not.toBeChecked();
+    expect(dialog.getByRole('radio', { name: '4 stars' })).toBeChecked();
+    await expectNoAxeViolations(document.body);
+
+    await user.click(dialog.getByRole('checkbox', { name: 'Office film club' }));
+    await user.click(dialog.getByRole('checkbox', { name: 'Family' }));
+    await user.type(dialog.getByLabelText('Comment (optional)'), ' Loved it ');
+    expect(dialog.getByText('10/280 characters')).toBeInTheDocument();
+    await user.click(dialog.getByRole('radio', { name: '5 stars' }));
+    await user.click(dialog.getByRole('button', { name: 'Share' }));
+
+    expect(await screen.findByText('Shared Heat with 2 groups')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(requests.find((request) => request.method === 'POST')?.body).toEqual({
+      tmdbId: 949,
+      groupIds: ['group-1', 'group-2'],
+      comment: 'Loved it',
+      rating: 5,
+    });
+  });
+
+  it('picks the only group by default', async () => {
+    const { dialog } = await openShare({ 'GET /api/groups': { body: [GROUPS[0]] } });
+
+    expect(dialog.getByRole('checkbox', { name: 'Office film club' })).toBeChecked();
+  });
+
+  it('asks for at least one group', async () => {
+    const { dialog, user, requests } = await openShare();
+
+    await user.click(dialog.getByRole('button', { name: 'Share' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Pick at least one group.');
+    expect(requests.some((request) => request.method === 'POST')).toBe(false);
+  });
+
+  it('shows why the share failed and keeps the dialog open', async () => {
+    const { dialog, user } = await openShare({
+      'POST /api/shares': { status: 404, body: { error: 'Group not found' } },
+    });
+
+    await user.click(dialog.getByRole('checkbox', { name: 'Family' }));
+    await user.click(dialog.getByRole('button', { name: 'Share' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Group not found');
+    expect(screen.getByRole('dialog', { name: 'Share Heat' })).toBeInTheDocument();
+  });
+
+  it('closes without sharing and returns focus to the button', async () => {
+    const { dialog, user } = await openShare();
+
+    await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Share to groups: Heat' })).toHaveFocus();
+  });
+
+  it('points to the Groups page when I am in no group', async () => {
+    mockList({ 'GET /api/groups': { body: [] } });
+    const { user } = renderApp('/lists/list-1');
+
+    await user.click(
+      (await findCard('Heat')).getByRole('button', { name: 'Share to groups: Heat' }),
+    );
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Share Heat' }));
+    expect(await dialog.findByRole('link', { name: 'Create or join a group' })).toHaveAttribute(
+      'href',
+      '/groups',
+    );
+    expect(dialog.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });

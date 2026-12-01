@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/states';
 import { buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { plural } from '@/lib/format';
 import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
 import { ListItemCard } from './ListItemCard';
@@ -24,6 +25,20 @@ export type ListItemResult = { done: string } | { error: string };
 
 export function listLoader({ params, request }: LoaderFunctionArgs): Promise<WatchList> {
   return api.getList(params.id ?? '', request.signal);
+}
+
+async function shareToGroups(form: FormData, tmdbId: number, title: string): Promise<string> {
+  const groupIds = form.getAll('groupIds').filter((id): id is string => typeof id === 'string');
+  if (groupIds.length === 0) {
+    throw new ApiError(400, 'Pick at least one group.');
+  }
+  await api.shareMovie({
+    tmdbId,
+    groupIds,
+    comment: String(form.get('comment') ?? '').trim(),
+    rating: parseRating(form.get('rating')),
+  });
+  return `Shared ${title} with ${plural(groupIds.length, 'group', 'groups')}`;
 }
 
 async function runIntent(listId: string, form: FormData): Promise<string> {
@@ -46,6 +61,8 @@ async function runIntent(listId: string, form: FormData): Promise<string> {
     case 'unwatch':
       await api.unmarkWatched(listId, tmdbId);
       return `${title} moved back to watch`;
+    case 'share':
+      return shareToGroups(form, tmdbId, title);
     case 'remove':
       await api.removeListItem(listId, tmdbId);
       return `${title} removed from the list`;
