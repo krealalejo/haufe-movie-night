@@ -58,7 +58,12 @@ export function buildApp(overrides: Partial<AppDeps> = {}): Express {
 }
 
 export async function signUp(app: Express, name = 'Alex'): Promise<Session> {
-  const res = await request(app).post('/api/members').send({ name });
+  const res = await request(app)
+    .post('/api/auth/register')
+    .send({ username: name, password: 'password123' });
+  if (res.status !== 201) {
+    throw new Error(`signUp failed: ${res.status} ${JSON.stringify(res.body)}`);
+  }
   return res.body as Session;
 }
 

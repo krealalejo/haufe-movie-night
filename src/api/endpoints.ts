@@ -43,7 +43,10 @@ const item = (listId: string, tmdbId: number) =>
   `/lists/${encodeURIComponent(listId)}/items/${tmdbId}`;
 
 export const api = {
-  createMember: (name: string) => request<Session>('/members', { method: 'POST', body: { name } }),
+  register: (username: string, password: string) =>
+    request<Session>('/auth/register', { method: 'POST', body: { username, password } }),
+  logIn: (username: string, password: string) =>
+    request<Session>('/auth/login', { method: 'POST', body: { username, password } }),
   getMe: (signal?: Signal) => request<Member>('/me', { signal }),
   deleteMe: () => request<void>('/me', { method: 'DELETE' }),
 

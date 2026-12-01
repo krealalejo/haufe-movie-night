@@ -8,7 +8,7 @@ import {
 import { ApiError } from '@/api/client';
 import { NotFoundContent } from '@/pages/not-found/NotFoundPage';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { welcomeUrl } from '@/session/guard';
+import { authUrl } from '@/session/guard';
 import { ErrorState } from './states';
 import { PageHeading } from './PageHeading';
 
@@ -51,7 +51,7 @@ export function RouteError() {
   const status = statusOf(error);
 
   if (status === 401) {
-    return <Navigate to={welcomeUrl(location.pathname + location.search)} replace />;
+    return <Navigate to={authUrl('/login', location.pathname + location.search)} replace />;
   }
   if (status === 404) {
     return <NotFoundContent message={error instanceof ApiError ? error.message : undefined} />;

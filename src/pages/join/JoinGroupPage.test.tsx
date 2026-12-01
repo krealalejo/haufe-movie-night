@@ -66,15 +66,17 @@ describe('JoinGroupPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This invite link is not valid');
   });
 
-  it('asks a new visitor for a name first, then returns to the invite', async () => {
+  it('lets a new visitor register first, then returns to the invite', async () => {
     mockApi({
-      'POST /api/members': { status: 201, body: TEST_SESSION },
+      'POST /api/auth/register': { status: 201, body: TEST_SESSION },
       [PREVIEW]: { body: { name: 'Office film club', memberCount: 3 } },
     });
     const { user, router } = renderApp(`/join/group/${CODE}`, { session: null });
 
-    await user.type(await screen.findByLabelText('Your display name'), 'Ada');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    await user.type(await screen.findByRole('textbox', { name: 'Username' }), 'Ada');
+    await user.type(screen.getByLabelText('Password'), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Join “Office film club”' }),

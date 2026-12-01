@@ -49,8 +49,15 @@ using only the keyboard.
 - [ ] **Delete my account**: `DELETE /api/me` removes the member, takes them out of every
       list and group, deletes lists and groups left empty (with their shares) and the member's
       own shares; movies they added to lists that still have members are kept.
-- [ ] **Identity**: no passwords. A display name and an opaque member token stored in
-      `localStorage`; invite links carry an unguessable code. Documented trade-off in README.
+- [ ] **Identity**: register and log in with a username and a password (scrypt hash from
+      `node:crypto`, no new dependency). The username is the display name, unique ignoring case.
+      Logging in issues an opaque member token stored in `localStorage` and replaces the
+      previous one (one active session per member). Invite links carry an unguessable code;
+      opening one without a session goes through log in / register and back.
+- [ ] **Login limits**: failed logins are counted in MongoDB (a TTL collection, no new
+      dependency): 5 failures per IP and username and 30 per IP in 15 minutes, then `429` with
+      `Retry-After`; a successful login clears that IP and username counter. Registration is
+      capped at 10 per IP per hour. The client IP comes from `x-forwarded-for` (`trust proxy`).
 - [ ] **Responsive**: usable from 360px phones to wide desktop screens; desktop is the
       primary target, layouts reflow with CSS grid/flex and container-friendly components.
 - [ ] **Accessibility (core requirement, not polish)**: desktop-first layout, 20px base font,
@@ -74,13 +81,13 @@ using only the keyboard.
 
 ## Out of Scope
 
-- Email/password or OAuth login, password reset, account recovery.
+- Email login, OAuth, password reset, account recovery, changing the username or password.
 - A native app or PWA/offline support.
 - TV series; only movies.
 - Push/email notifications, real-time updates (feeds refresh on load / on action).
 - AI recommendations or "movies similar to" engines.
 - Comments threads, likes, reactions on group feed items.
-- Rate limiting, caching layer beyond HTTP cache headers on TMDB proxy responses.
+- Rate limiting beyond the login limits above, caching layer beyond HTTP cache headers on TMDB proxy responses.
 - Admin roles, moderation, kicking members.
 - Importing from Letterboxd/IMDb/other services.
 - i18n (UI in English).
@@ -118,7 +125,9 @@ The Mongo client is cached at module scope so warm function invocations reuse th
 | `docker-compose.yml` | Local MongoDB |
 
 **Data model (MongoDB collections):**
-- `members { _id, name, tokenHash, createdAt }` — unique index on `tokenHash`.
+- `members { _id, name, usernameKey, passwordHash, tokenHash, createdAt }` — unique index on
+  `tokenHash`, unique sparse index on `usernameKey` (members created before passwords have none).
+- `authAttempts { _id: key, count, expiresAt }` — TTL index on `expiresAt`.
 - `lists { _id, name, inviteCode, memberIds[], items[{ tmdbId, title, poster, year, runtime,
   rating, tags[], note, addedBy, addedAt, watchedAt?, myRating? }] }` — unique index on
   `inviteCode`, index on `memberIds`.

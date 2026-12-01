@@ -10,17 +10,17 @@ describe('AccountPage', () => {
     expect(await screen.findByText('Ada')).toBeInTheDocument();
   });
 
-  it('forgets the member on this browser', async () => {
+  it('logs the member out on this browser', async () => {
     const { user, router } = renderApp('/account');
 
-    await user.click(await screen.findByRole('button', { name: 'Forget me on this browser' }));
+    await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Movie Night' }),
+      await screen.findByRole('heading', { level: 1, name: 'Log in to Movie Night' }),
     ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/welcome');
+    expect(router.state.location.pathname).toBe('/login');
     expect(sessionStore.get()).toBeNull();
-    expect(await screen.findByText('This browser no longer remembers you.')).toBeInTheDocument();
+    expect(await screen.findByText('You are logged out.')).toBeInTheDocument();
   });
 
   it('deletes the account after an in-page confirmation', async () => {
@@ -35,7 +35,7 @@ describe('AccountPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Yes, delete my account' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Movie Night' }),
+      await screen.findByRole('heading', { level: 1, name: 'Log in to Movie Night' }),
     ).toBeInTheDocument();
     expect(requests).toHaveLength(1);
     expect(requests[0]?.method).toBe('DELETE');

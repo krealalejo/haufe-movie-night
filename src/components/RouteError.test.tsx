@@ -18,7 +18,7 @@ function renderWithLoader(loader: () => unknown) {
           </main>
         ),
       },
-      { path: '/welcome', element: <p>Welcome screen</p> },
+      { path: '/login', element: <p>Login screen</p> },
     ],
     { initialEntries: ['/thing'] },
   );
@@ -68,11 +68,11 @@ describe('RouteError', () => {
     ).toBeInTheDocument();
   });
 
-  it('sends rejected sessions to the welcome screen', async () => {
+  it('sends rejected sessions to the login screen', async () => {
     const router = renderWithLoader(() => {
       throw new ApiError(401, 'Unknown member token');
     });
-    expect(await screen.findByText('Welcome screen')).toBeInTheDocument();
+    expect(await screen.findByText('Login screen')).toBeInTheDocument();
     expect(router.state.location.search).toBe('?next=%2Fthing');
   });
 });

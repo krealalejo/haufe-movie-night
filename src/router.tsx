@@ -4,7 +4,13 @@ import { RouteError } from '@/components/RouteError';
 import { LoadingState } from '@/components/states';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { requireSession } from '@/session/guard';
-import { WelcomePage, welcomeAction, welcomeLoader } from '@/session/WelcomePage';
+import {
+  authLoader,
+  LoginPage,
+  loginAction,
+  RegisterPage,
+  registerAction,
+} from '@/session/AuthPage';
 
 export const routes: RouteObject[] = [
   {
@@ -15,10 +21,16 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           {
-            path: 'welcome',
-            element: <WelcomePage />,
-            loader: welcomeLoader,
-            action: welcomeAction,
+            path: 'login',
+            element: <LoginPage />,
+            loader: authLoader,
+            action: loginAction,
+          },
+          {
+            path: 'register',
+            element: <RegisterPage />,
+            loader: authLoader,
+            action: registerAction,
           },
           {
             loader: requireSession,

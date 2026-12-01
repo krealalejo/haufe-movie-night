@@ -3,7 +3,20 @@ import { api } from './endpoints';
 
 describe('api endpoints', () => {
   it.each([
-    ['createMember', () => api.createMember('Ada'), 'POST', '/api/members', { name: 'Ada' }],
+    [
+      'register',
+      () => api.register('Ada', 'password123'),
+      'POST',
+      '/api/auth/register',
+      { username: 'Ada', password: 'password123' },
+    ],
+    [
+      'logIn',
+      () => api.logIn('Ada', 'password123'),
+      'POST',
+      '/api/auth/login',
+      { username: 'Ada', password: 'password123' },
+    ],
     ['getMe', () => api.getMe(), 'GET', '/api/me', undefined],
     ['deleteMe', () => api.deleteMe(), 'DELETE', '/api/me', undefined],
     [

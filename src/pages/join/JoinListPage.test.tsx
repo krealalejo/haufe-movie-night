@@ -98,18 +98,21 @@ describe('JoinListPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('asks a new visitor for a name first, then returns to the invite', async () => {
+  it('asks a new visitor to log in first, then returns to the invite', async () => {
     mockApi({
-      'POST /api/members': { status: 201, body: TEST_SESSION },
+      'POST /api/auth/login': { body: TEST_SESSION },
       [PREVIEW]: { body: { name: 'With Sam', memberCount: 2 } },
     });
     const { user, router } = renderApp(`/join/list/${CODE}`, { session: null });
 
     expect(
-      await screen.findByText('Choose a name first, then you will join the invite you opened.'),
+      await screen.findByText(
+        'Log in or create an account first, then you will join the invite you opened.',
+      ),
     ).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Your display name'), 'Ada');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('Username'), 'Ada');
+    await user.type(screen.getByLabelText('Password'), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Join “With Sam”' }),
