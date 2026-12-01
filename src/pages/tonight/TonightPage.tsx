@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   Form,
   Link,
@@ -11,6 +11,7 @@ import { CheckIcon, ShuffleIcon } from 'lucide-react';
 import type { ListItem, ListSummary, MovieDetail } from '../../../shared/types';
 import { api } from '@/api/endpoints';
 import { PageHeading } from '@/components/PageHeading';
+import { Poster } from '@/components/Poster';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { gsap, motionAllowed, useGSAP } from '@/lib/motion';
 import { uniqueTags } from '@/lib/tags';
 import { TonightCard, type TonightPick } from './TonightCard';
 
@@ -210,10 +212,99 @@ function matchSummary(result: TonightResult): string {
   return `${result.candidates} movies match. Here are the top ${top}, by TMDB rating.`;
 }
 
-function Surprise({ pick, listId }: Readonly<{ pick: TonightPick; listId: string }>) {
+const SHUFFLE_SECONDS = 1.1;
+const SHUFFLE_STEP = 0.09;
+
+function Reel({ pool, onDone }: Readonly<{ pool: ListItem[]; onDone: () => void }>) {
+  const [index, setIndex] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const current = pool[index % pool.length];
+
+  useGSAP(
+    () => {
+      gsap.to(
+        {},
+        { duration: SHUFFLE_STEP, repeat: -1, onRepeat: () => setIndex((value) => value + 1) },
+      );
+      gsap.delayedCall(SHUFFLE_SECONDS, onDone);
+      gsap.fromTo(
+        cardRef.current,
+        { rotate: -3 },
+        { rotate: 3, duration: SHUFFLE_STEP * 2, ease: 'sine.inOut', yoyo: true, repeat: -1 },
+      );
+    },
+    { scope: cardRef },
+  );
+
+  return (
+    <div
+      ref={cardRef}
+      aria-hidden="true"
+      className="flex w-fit items-center gap-4 rounded-lg border bg-card p-4 shadow-glow"
+    >
+      {current && (
+        <>
+          <Poster
+            title={current.title}
+            posterUrl={current.posterUrl}
+            width={92}
+            height={138}
+            className="w-20 overflow-hidden rounded-sm"
+          />
+          <div className="flex flex-col gap-1">
+            <span className="text-eyebrow text-primary-ink uppercase">Shuffling…</span>
+            <span className="font-heading text-h3">{current.title}</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Landing({ children }: Readonly<{ children: ReactNode }>) {
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (!ref.current || !motionAllowed()) {
+        return;
+      }
+      gsap.from(ref.current, {
+        opacity: 0,
+        scale: 0.92,
+        y: 24,
+        duration: 0.55,
+        ease: 'back.out(1.5)',
+        clearProps: 'opacity,transform',
+      });
+    },
+    { scope: ref },
+  );
+  return <div ref={ref}>{children}</div>;
+}
+
+interface SurpriseProps {
+  pick: TonightPick;
+  pool: ListItem[];
+  listId: string;
+}
+
+function Surprise({ pick, pool, listId }: Readonly<SurpriseProps>) {
   const [shown, setShown] = useState(false);
+  const [spinning, setSpinning] = useState(false);
   const revalidator = useRevalidator();
-  const shuffling = revalidator.state === 'loading';
+  const loading = revalidator.state === 'loading';
+  const shuffling = spinning || loading;
+  const showReel = shown && (spinning || (loading && motionAllowed() && pool.length > 1));
+
+  function draw() {
+    if (shown) {
+      void revalidator.revalidate();
+    }
+    setShown(true);
+    if (motionAllowed() && pool.length > 1) {
+      setSpinning(true);
+    }
+  }
 
   return (
     <section aria-labelledby="surprise-heading" className="flex flex-col gap-4">
@@ -226,7 +317,7 @@ function Surprise({ pick, listId }: Readonly<{ pick: TonightPick; listId: string
         variant="accent"
         className="self-start"
         disabled={shuffling}
-        onClick={() => (shown ? void revalidator.revalidate() : setShown(true))}
+        onClick={draw}
       >
         <ShuffleIcon aria-hidden="true" />
         {shown ? 'Surprise me again' : 'Surprise me'}
@@ -234,9 +325,20 @@ function Surprise({ pick, listId }: Readonly<{ pick: TonightPick; listId: string
       <p aria-live="polite" className="sr-only">
         {shown && !shuffling ? `Surprise pick: ${pick.item.title}` : ''}
       </p>
-      {shown && <TonightCard pick={pick} listId={listId} surprise />}
+      {showReel && <Reel pool={pool} onDone={() => setSpinning(false)} />}
+      {shown && !showReel && (
+        <Landing>
+          <TonightCard pick={pick} listId={listId} surprise />
+        </Landing>
+      )}
     </section>
   );
+}
+
+function uniqueItems(picks: TonightPick[]): ListItem[] {
+  const seen = new Map<number, ListItem>();
+  picks.forEach((pick) => seen.set(pick.item.tmdbId, pick.item));
+  return [...seen.values()];
 }
 
 function Results({ result, listId }: Readonly<{ result: TonightResult; listId: string }>) {
@@ -270,7 +372,13 @@ function Results({ result, listId }: Readonly<{ result: TonightResult; listId: s
           </ol>
         )}
       </section>
-      {result.surprise && <Surprise pick={result.surprise} listId={listId} />}
+      {result.surprise && (
+        <Surprise
+          pick={result.surprise}
+          pool={uniqueItems([...result.picks, result.surprise])}
+          listId={listId}
+        />
+      )}
     </>
   );
 }

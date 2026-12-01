@@ -21,6 +21,11 @@ describe('QuickAdd', () => {
     await user.click(item);
 
     expect(await screen.findByText('Added Alien to With Sam')).toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: 'Add Alien to a list' });
+    expect(trigger.querySelector('[data-confirmed]')).not.toBeNull();
+    await waitFor(() => expect(trigger.querySelector('[data-confirmed]')).toBeNull(), {
+      timeout: 2500,
+    });
     expect(requests.find((request) => request.method === 'POST')?.body).toEqual({
       tmdbId: 348,
       tags: [],

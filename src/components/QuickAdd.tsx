@@ -1,12 +1,13 @@
 import { Menu } from '@base-ui/react/menu';
 import { CheckIcon, ListPlusIcon, PlusIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { ListSummary, MovieSummary } from '../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
 import { buttonVariants } from '@/components/ui/button';
 import { announce, announceError } from '@/hooks/useAnnouncer';
+import { gsap, motionAllowed, useGSAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 type ListsState =
@@ -35,6 +36,20 @@ function useLists(open: boolean): ListsState {
   return state;
 }
 
+const CONFIRM_MS = 1500;
+
+function useConfirmation(): [boolean, () => void] {
+  const [confirmed, setConfirmed] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function confirm() {
+    clearTimeout(timer.current);
+    setConfirmed(true);
+    timer.current = setTimeout(() => setConfirmed(false), CONFIRM_MS);
+  }
+  return [confirmed, confirm];
+}
+
 interface QuickAddProps {
   movie: Pick<MovieSummary, 'tmdbId' | 'title'>;
   className?: string;
@@ -46,12 +61,31 @@ export function QuickAdd({ movie, className }: Readonly<QuickAddProps>) {
   const [adding, setAdding] = useState(false);
   const [addedTo, setAddedTo] = useState<string[]>([]);
   const lists = useLists(open);
+  const [confirmed, confirm] = useConfirmation();
+  const iconRef = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      if (!confirmed || !iconRef.current || !motionAllowed()) {
+        return;
+      }
+      gsap.from(iconRef.current, {
+        scale: 0,
+        rotate: -90,
+        duration: 0.4,
+        ease: 'back.out(2)',
+        clearProps: 'transform',
+      });
+    },
+    { dependencies: [confirmed] },
+  );
 
   async function add(list: ListSummary) {
     setAdding(true);
     try {
       await api.addListItem(list.id, { tmdbId: movie.tmdbId, tags: [], note: '' });
       setAddedTo((current) => [...current, list.id]);
+      confirm();
       announce(`Added ${movie.title} to ${list.name}`);
     } catch (error) {
       announceError(
@@ -71,10 +105,13 @@ export function QuickAdd({ movie, className }: Readonly<QuickAddProps>) {
         className={cn(
           buttonVariants({ variant: 'secondary', size: 'icon' }),
           'relative z-10 rounded-pill border-border shadow-card contrast:border-foreground',
+          confirmed && 'border-spotlight bg-spotlight-soft text-spotlight',
           className,
         )}
       >
-        <PlusIcon aria-hidden="true" />
+        <span ref={iconRef} data-confirmed={confirmed || undefined} className="inline-flex">
+          {confirmed ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
+        </span>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={8} align="end" collisionPadding={12} className="z-50">

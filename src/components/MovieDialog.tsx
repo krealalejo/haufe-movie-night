@@ -105,7 +105,7 @@ export function MovieDialog() {
           {loaded === null && (
             <>
               <DialogTitle className="sr-only">Loading movie</DialogTitle>
-              <LoadingState label="Loading movie…" />
+              <LoadingState label="Loading movie…" variant="detail" />
             </>
           )}
           {loaded && 'error' in loaded && (

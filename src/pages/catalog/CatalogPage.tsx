@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef } from 'react';
 import { useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import type { CatalogRow, MovieSummary } from '../../../shared/types';
 import { api } from '@/api/endpoints';
@@ -11,6 +10,7 @@ import { QuickAdd } from '@/components/QuickAdd';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useEntrance } from '@/lib/motion';
 import { MovieLink } from '@/components/MovieLink';
 import { useDisplaySettings } from '@/settings/DisplaySettingsContext';
 
@@ -32,6 +32,7 @@ function PosterCard({ movie, tone }: Readonly<{ movie: MovieSummary; tone: Poste
           width={342}
           height={513}
           tone={tone}
+          className="transition-[scale] duration-300 ease-out group-focus-within:scale-105 group-hover:scale-105"
         />
         <RatingBadge
           rating={movie.tmdbRating}
@@ -56,7 +57,7 @@ function PosterCard({ movie, tone }: Readonly<{ movie: MovieSummary; tone: Poste
 }
 
 function GenreRow({ row, scrolling }: Readonly<{ row: CatalogRow; scrolling: boolean }>) {
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useEntrance<HTMLUListElement>(row.movies.map((movie) => movie.tmdbId));
   const headingId = genreAnchor(row);
 
   function scroll(direction: 1 | -1) {
@@ -74,18 +75,20 @@ function GenreRow({ row, scrolling }: Readonly<{ row: CatalogRow; scrolling: boo
           <div className="ml-auto hidden gap-2 md:flex">
             <Button
               variant="outline"
+              size="icon"
+              className="rounded-pill"
               aria-label={`Previous ${row.genre} movies`}
               onClick={() => scroll(-1)}
             >
               <ChevronLeft aria-hidden="true" />
-              Previous
             </Button>
             <Button
               variant="outline"
+              size="icon"
+              className="rounded-pill"
               aria-label={`Next ${row.genre} movies`}
               onClick={() => scroll(1)}
             >
-              Next
               <ChevronRight aria-hidden="true" />
             </Button>
           </div>
@@ -102,6 +105,7 @@ function GenreRow({ row, scrolling }: Readonly<{ row: CatalogRow; scrolling: boo
         {row.movies.map((movie, index) => (
           <li
             key={movie.tmdbId}
+            data-key={movie.tmdbId}
             className={scrolling ? 'w-40 shrink-0 snap-start pt-1 sm:w-48 md:w-56' : undefined}
           >
             {scrolling ? (

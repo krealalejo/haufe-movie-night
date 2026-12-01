@@ -3,10 +3,11 @@ import type { GroupSummary } from '../../../shared/types';
 import { api } from '@/api/endpoints';
 import { CreateByNameForm, createByName } from '@/components/CreateByNameForm';
 import { CollectionCard } from '@/components/CollectionCard';
-import { CARD, PageHeader } from '@/components/layout';
+import { CARD, PageHeader, STAT_CHIP } from '@/components/layout';
 import { EmptyState } from '@/components/states';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { useEntrance } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export function groupsLoader({ request }: LoaderFunctionArgs): Promise<GroupSummary[]> {
@@ -29,8 +30,8 @@ export function groupsAction({ request }: ActionFunctionArgs) {
 function GroupCard({ group }: Readonly<{ group: GroupSummary }>) {
   return (
     <CollectionCard name={group.name} href={groupHref(group.id)}>
-      <p className="text-meta text-muted-foreground">
-        {plural(group.memberCount, 'member', 'members')}
+      <p className="flex">
+        <span className={STAT_CHIP}>{plural(group.memberCount, 'member', 'members')}</span>
       </p>
     </CollectionCard>
   );
@@ -38,6 +39,7 @@ function GroupCard({ group }: Readonly<{ group: GroupSummary }>) {
 
 export function GroupsPage() {
   const groups = useLoaderData<GroupSummary[]>();
+  const listRef = useEntrance<HTMLUListElement>(groups.map((group) => group.id));
   usePageTitle('My groups');
 
   return (
@@ -60,9 +62,9 @@ export function GroupsPage() {
           <h2 id="groups-heading" className="sr-only">
             Your groups
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {groups.map((group) => (
-              <li key={group.id}>
+              <li key={group.id} data-key={group.id}>
                 <GroupCard group={group} />
               </li>
             ))}
