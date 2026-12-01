@@ -1,16 +1,13 @@
-import {
-  Link,
-  useLoaderData,
-  type ActionFunctionArgs,
-  type LoaderFunctionArgs,
-} from 'react-router';
+import { useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import type { GroupSummary } from '../../../shared/types';
 import { api } from '@/api/endpoints';
 import { CreateByNameForm, createByName } from '@/components/CreateByNameForm';
-import { PageHeading } from '@/components/PageHeading';
+import { CollectionCard } from '@/components/CollectionCard';
+import { CARD, PageHeader } from '@/components/layout';
 import { EmptyState } from '@/components/states';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 export function groupsLoader({ request }: LoaderFunctionArgs): Promise<GroupSummary[]> {
   return api.getGroups(request.signal);
@@ -31,14 +28,11 @@ export function groupsAction({ request }: ActionFunctionArgs) {
 
 function GroupCard({ group }: Readonly<{ group: GroupSummary }>) {
   return (
-    <article className="flex h-full flex-col gap-2 rounded-lg border-2 bg-card p-4 text-card-foreground">
-      <h3 className="text-xl leading-snug font-semibold">
-        <Link to={groupHref(group.id)} className="underline-offset-4 hover:underline">
-          {group.name}
-        </Link>
-      </h3>
-      <p className="text-muted-foreground">{plural(group.memberCount, 'member', 'members')}</p>
-    </article>
+    <CollectionCard name={group.name} href={groupHref(group.id)}>
+      <p className="text-meta text-muted-foreground">
+        {plural(group.memberCount, 'member', 'members')}
+      </p>
+    </CollectionCard>
   );
 }
 
@@ -48,7 +42,11 @@ export function GroupsPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <PageHeading>My groups</PageHeading>
+      <PageHeader
+        eyebrow="Friends"
+        title="My groups"
+        meta={groups.length > 0 ? plural(groups.length, 'group', 'groups') : undefined}
+      />
 
       {groups.length === 0 ? (
         <EmptyState title="No groups yet">
@@ -72,8 +70,11 @@ export function GroupsPage() {
         </section>
       )}
 
-      <section aria-labelledby="create-heading" className="flex flex-col gap-3">
-        <h2 id="create-heading" className="text-2xl font-semibold">
+      <section
+        aria-labelledby="create-heading"
+        className={cn(CARD, 'flex max-w-3xl flex-col gap-4 p-4 sm:p-6')}
+      >
+        <h2 id="create-heading" className="text-h3">
           Create a group
         </h2>
         <CreateByNameForm

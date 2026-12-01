@@ -19,14 +19,20 @@ describe('MoviePage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Alien' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('Alien · Movie Night'));
-    expect(screen.getByRole('img', { name: 'Poster for Alien' })).toBeInTheDocument();
-    expect(screen.getByText('1 h 57 min')).toBeInTheDocument();
-    expect(screen.getByText('Horror, Science Fiction')).toBeInTheDocument();
+    expect(container.querySelector(`img[src="${ALIEN_DETAIL.posterUrl}"]`)).toHaveAttribute(
+      'alt',
+      '',
+    );
+    expect(screen.getByText('1979 · 1 h 57 min · Horror, Science Fiction')).toBeInTheDocument();
     expect(screen.getByText('In space no one can hear you scream.')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Ratings' })).toHaveTextContent('IMDb');
-    const watch = screen.getByRole('region', { name: 'Where to watch in ES' });
-    expect(within(watch).getByRole('region', { name: 'Stream' })).toHaveTextContent('Disney Plus');
-    expect(within(watch).getByRole('region', { name: 'Rent' })).toHaveTextContent('Apple TV');
+    expect(screen.getByRole('region', { name: 'Ratings for Alien' })).toHaveTextContent('IMDb');
+    const watch = screen.getByRole('region', { name: 'Where to watch Alien in ES' });
+    expect(within(watch).getByRole('region', { name: 'Stream for Alien' })).toHaveTextContent(
+      'Disney Plus',
+    );
+    expect(within(watch).getByRole('region', { name: 'Rent for Alien' })).toHaveTextContent(
+      'Apple TV',
+    );
     await expectNoAxeViolations(container);
   });
 
@@ -44,12 +50,12 @@ describe('MoviePage', () => {
       },
       'GET /api/lists': { body: LISTS },
     });
-    renderApp('/movies/348');
+    const { container } = renderApp('/movies/348');
 
     await screen.findByRole('heading', { level: 1, name: 'Alien' });
-    expect(screen.getAllByText('Unknown')).toHaveLength(3);
+    expect(screen.getByText('Year unknown · Runtime unknown')).toBeInTheDocument();
     expect(screen.getByText('No synopsis available.')).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: 'Poster for Alien' })).not.toBeInTheDocument();
+    expect(container.querySelector('[data-tone]')).toHaveTextContent('A');
   });
 
   it('adds the movie to the chosen list with tags and a note', async () => {
@@ -61,7 +67,7 @@ describe('MoviePage', () => {
     });
     const { user, container } = renderApp('/movies/348?list=list-2');
 
-    const form = await screen.findByRole('region', { name: 'Add to a list' });
+    const form = await screen.findByRole('region', { name: 'Add Alien to a list' });
     expect(within(form).getByRole('combobox', { name: 'List' })).toHaveTextContent(
       'Rewatch classics',
     );

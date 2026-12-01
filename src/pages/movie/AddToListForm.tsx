@@ -17,11 +17,13 @@ import type { AddToListResult } from './MoviePage';
 interface AddToListFormProps {
   lists: ListSummary[];
   preselectedListId: string | null;
+  /** The movie route to post to; defaults to the current route. */
+  action?: string;
 }
 
 export const MAX_NOTE_LENGTH = 280;
 
-export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFormProps>) {
+export function AddToListForm({ lists, preselectedListId, action }: Readonly<AddToListFormProps>) {
   const fetcher = useFetcher<AddToListResult>();
   const initialList =
     lists.find((list) => list.id === preselectedListId)?.id ?? lists[0]?.id ?? null;
@@ -47,7 +49,7 @@ export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFo
     return (
       <p>
         You don’t have any lists yet.{' '}
-        <Link to="/lists" className="font-medium underline">
+        <Link to="/lists" className="font-semibold text-primary-ink underline">
           Create a list
         </Link>{' '}
         first, then come back to add this movie.
@@ -58,7 +60,7 @@ export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFo
   const items = lists.map((list) => ({ value: list.id, label: list.name }));
 
   return (
-    <fetcher.Form method="post" className="flex max-w-2xl flex-col gap-6">
+    <fetcher.Form method="post" action={action} className="flex max-w-2xl flex-col gap-6">
       <input type="hidden" name="intent" value="add" />
       <div className="flex flex-col gap-2">
         <Label htmlFor={listTriggerId}>List</Label>
@@ -68,7 +70,7 @@ export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFo
           value={listId}
           onValueChange={(value) => setListId(value)}
         >
-          <SelectTrigger id={listTriggerId} className="min-w-64">
+          <SelectTrigger id={listTriggerId} className="w-full sm:w-auto sm:min-w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -104,7 +106,7 @@ export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFo
         </p>
       )}
 
-      <Button type="submit" className="self-start" disabled={saving}>
+      <Button type="submit" className="w-full sm:w-auto sm:self-start" disabled={saving}>
         {saving ? 'Adding…' : 'Add to list'}
       </Button>
     </fetcher.Form>

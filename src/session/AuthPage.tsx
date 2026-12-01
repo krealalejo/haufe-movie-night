@@ -12,11 +12,14 @@ import {
 import type { Session } from '../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
+import { CARD, Eyebrow } from '@/components/layout';
 import { PageHeading } from '@/components/PageHeading';
+import { Poster } from '@/components/Poster';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { cn } from '@/lib/utils';
 import { authUrl, safeNext } from './guard';
 import { sessionStore } from './store';
 
@@ -177,87 +180,124 @@ function AuthPage({ mode }: Readonly<{ mode: Mode }>) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeading>{copy.heading}</PageHeading>
-      <p>
-        Collect movies with friends, pick one for tonight in a minute, and share the ones you loved
-        with the right group.
-      </p>
-      {goingToInvite && (
-        <p>Log in or create an account first, then you will join the invite you opened.</p>
-      )}
-      <Form method="post" className="flex max-w-xl flex-col gap-5" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="auth-username">Username</Label>
-          {mode === 'register' && (
-            <p id={ids.usernameHint} className="text-muted-foreground">
-              Friends see it on the lists and groups you share. 3 to 30 letters, numbers, dots,
-              dashes or underscores.
-            </p>
-          )}
-          <Input
-            ref={usernameRef}
-            id="auth-username"
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={30}
-            required
-            aria-invalid={fields.username ? true : undefined}
-            aria-describedby={describedBy(
-              mode === 'register' && ids.usernameHint,
-              fields.username && ids.usernameError,
-            )}
-          />
-          {fields.username && (
-            <p id={ids.usernameError} className="font-medium text-destructive">
-              {fields.username}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="auth-password">Password</Label>
-          {mode === 'register' && (
-            <p id={ids.passwordHint} className="text-muted-foreground">
-              At least 8 characters.
-            </p>
-          )}
-          <Input
-            ref={passwordRef}
-            id="auth-password"
-            name="password"
-            type="password"
-            autoComplete={copy.passwordAutoComplete}
-            maxLength={128}
-            required
-            aria-invalid={fields.password ? true : undefined}
-            aria-describedby={describedBy(
-              mode === 'register' && ids.passwordHint,
-              fields.password && ids.passwordError,
-            )}
-          />
-          {fields.password && (
-            <p id={ids.passwordError} className="font-medium text-destructive">
-              {fields.password}
-            </p>
-          )}
-        </div>
-        {actionData?.form && (
-          <p id={ids.form} role="alert" className="font-medium text-destructive">
-            {actionData.form}
+    <div className="grid items-center gap-10 py-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-8">
+      <div className="flex flex-col gap-5">
+        <Eyebrow>Your movie nights, sorted</Eyebrow>
+        <PageHeading>{copy.heading}</PageHeading>
+        <p className="text-body-lg">
+          Collect movies with friends, pick one for tonight in a minute, and share the ones you
+          loved with the right group.
+        </p>
+        <PosterFan />
+      </div>
+      <div className={cn(CARD, 'flex flex-col gap-6 p-5 sm:p-8')}>
+        {goingToInvite && (
+          <p className="rounded-md bg-primary-soft px-4 py-3 font-medium text-primary-ink">
+            Log in or create an account first, then you will join the invite you opened.
           </p>
         )}
-        <Button type="submit" className="self-start" disabled={submitting}>
-          {submitting ? copy.pending : copy.submit}
-        </Button>
-      </Form>
-      <p>
-        {copy.switchText}{' '}
-        <Link to={authUrl(copy.switchTo, next)} className="font-medium underline">
-          {copy.switchLink}
-        </Link>
-      </p>
+        <Form method="post" className="flex flex-col gap-5" noValidate>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="auth-username">Username</Label>
+            {mode === 'register' && (
+              <p id={ids.usernameHint} className="text-meta text-muted-foreground">
+                Friends see it on the lists and groups you share. 3 to 30 letters, numbers, dots,
+                dashes or underscores.
+              </p>
+            )}
+            <Input
+              ref={usernameRef}
+              id="auth-username"
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={30}
+              required
+              aria-invalid={fields.username ? true : undefined}
+              aria-describedby={describedBy(
+                mode === 'register' && ids.usernameHint,
+                fields.username && ids.usernameError,
+              )}
+            />
+            {fields.username && (
+              <p id={ids.usernameError} className="font-medium text-destructive">
+                {fields.username}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="auth-password">Password</Label>
+            {mode === 'register' && (
+              <p id={ids.passwordHint} className="text-meta text-muted-foreground">
+                At least 8 characters.
+              </p>
+            )}
+            <Input
+              ref={passwordRef}
+              id="auth-password"
+              name="password"
+              type="password"
+              autoComplete={copy.passwordAutoComplete}
+              maxLength={128}
+              required
+              aria-invalid={fields.password ? true : undefined}
+              aria-describedby={describedBy(
+                mode === 'register' && ids.passwordHint,
+                fields.password && ids.passwordError,
+              )}
+            />
+            {fields.password && (
+              <p id={ids.passwordError} className="font-medium text-destructive">
+                {fields.password}
+              </p>
+            )}
+          </div>
+          {actionData?.form && (
+            <p id={ids.form} role="alert" className="font-medium text-destructive">
+              {actionData.form}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+            {submitting ? copy.pending : copy.submit}
+          </Button>
+        </Form>
+        <p className="border-t pt-5 text-center">
+          {copy.switchText}{' '}
+          <Link
+            to={authUrl(copy.switchTo, next)}
+            className="font-semibold whitespace-nowrap text-primary-ink underline"
+          >
+            {copy.switchLink}
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PosterFan() {
+  const posters = [
+    { title: 'Matinee', tone: 'teal', className: 'motion-safe:-rotate-6 translate-y-3' },
+    { title: 'Night', tone: 'amber', className: 'z-10 motion-safe:rotate-0 -mx-4 shadow-glow' },
+    { title: 'Premiere', tone: 'red', className: 'motion-safe:rotate-6 translate-y-3' },
+  ] as const;
+  return (
+    <div aria-hidden="true" className="mt-4 hidden justify-center sm:flex lg:justify-start">
+      {posters.map((poster) => (
+        <Poster
+          key={poster.title}
+          title={poster.title}
+          posterUrl={null}
+          width={160}
+          height={240}
+          tone={poster.tone}
+          className={cn(
+            'w-28 overflow-hidden rounded-lg shadow-lift lg:w-36 contrast:border',
+            poster.className,
+          )}
+        />
+      ))}
     </div>
   );
 }

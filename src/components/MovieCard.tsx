@@ -1,8 +1,8 @@
 import { StarIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import type { MovieSummary } from '../../shared/types';
 import { Poster } from '@/components/Poster';
-import { movieHref } from '@/lib/format';
+import { QuickAdd } from '@/components/QuickAdd';
+import { MovieLink } from '@/components/MovieLink';
 import { cn } from '@/lib/utils';
 
 interface RatingBadgeProps {
@@ -36,7 +36,7 @@ interface MovieCardProps {
 
 export function MovieCard({ movie, listId }: Readonly<MovieCardProps>) {
   return (
-    <article className="flex h-full flex-wrap gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-card">
+    <article className="relative flex h-full flex-wrap gap-4 rounded-lg border bg-card p-4 text-card-foreground shadow-card">
       <Poster
         title={movie.title}
         posterUrl={movie.posterUrl}
@@ -44,14 +44,15 @@ export function MovieCard({ movie, listId }: Readonly<MovieCardProps>) {
         height={138}
         className="w-24 shrink-0 self-start overflow-hidden rounded-sm"
       />
-      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-2 pr-12">
         <h3 className="text-h3 break-words">
-          <Link
-            to={movieHref(movie.tmdbId, listId)}
+          <MovieLink
+            tmdbId={movie.tmdbId}
+            listId={listId}
             className="no-underline underline-offset-4 hover:underline"
           >
             {movie.title}
-          </Link>
+          </MovieLink>
         </h3>
         <p className="text-meta text-muted-foreground">{movie.year ?? 'Year unknown'}</p>
         <div className="flex flex-wrap items-center gap-2">
@@ -61,6 +62,7 @@ export function MovieCard({ movie, listId }: Readonly<MovieCardProps>) {
           />
         </div>
       </div>
+      <QuickAdd movie={movie} className="absolute top-3 right-3" />
     </article>
   );
 }

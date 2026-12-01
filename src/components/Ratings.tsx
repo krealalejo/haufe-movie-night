@@ -2,14 +2,17 @@ import type { Rating } from '../../shared/types';
 
 export function Ratings({ ratings }: Readonly<{ ratings: Rating[] }>) {
   if (ratings.length === 0) {
-    return <p>No ratings yet.</p>;
+    return <p className="text-muted-foreground">No ratings yet.</p>;
   }
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
       {ratings.map((rating) => (
-        <div key={rating.source} className="contents">
-          <dt className="font-semibold">{rating.source}</dt>
-          <dd>{rating.value}</dd>
+        <div
+          key={rating.source}
+          className="flex flex-col-reverse justify-end gap-1 rounded-md border bg-muted px-4 py-3 contrast:border-foreground"
+        >
+          <dt className="text-meta text-muted-foreground">{rating.source}</dt>
+          <dd className="font-heading text-h3 text-foreground">{rating.value}</dd>
         </div>
       ))}
     </dl>

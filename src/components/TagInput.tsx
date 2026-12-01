@@ -69,7 +69,7 @@ export function TagInput({ name, label, tags, onChange }: Readonly<TagInputProps
           onKeyDown={onKeyDown}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          className="max-w-xs"
+          className="min-w-0 flex-1 basis-48 sm:max-w-xs sm:flex-none"
         />
         <Button type="button" variant="outline" onClick={addDraft}>
           Add tag
@@ -85,7 +85,7 @@ export function TagInput({ name, label, tags, onChange }: Readonly<TagInputProps
           {tags.map((tag) => (
             <li
               key={tag}
-              className="flex min-h-11 items-center gap-1 rounded-full border-2 pr-1 pl-3"
+              className="flex min-h-11 items-center gap-1 rounded-pill border border-border bg-primary-soft pr-1 pl-4 font-semibold text-primary-ink contrast:border-foreground"
             >
               {tag}
               <input type="hidden" name={name} value={tag} />

@@ -49,23 +49,27 @@ export function SearchPage() {
             defaultValue={query}
             maxLength={100}
             required
-            className="max-w-xl"
+            className="min-w-0 flex-1 basis-56 sm:max-w-xl"
           />
           {listId && <input type="hidden" name="list" value={listId} />}
-          <Button type="submit" disabled={searching}>
+          <Button type="submit" className="grow sm:grow-0" disabled={searching}>
             {searching ? 'Searching…' : 'Search'}
           </Button>
         </div>
       </Form>
 
-      {results === null && <p>Type a title to find a movie, its ratings and where to watch it.</p>}
+      {results === null && (
+        <p className="text-muted-foreground">
+          Type a title to find a movie, its ratings and where to watch it.
+        </p>
+      )}
 
       {results !== null && (
         <section aria-labelledby="results-heading" className="flex flex-col gap-4">
-          <h2 id="results-heading" className="text-2xl font-semibold">
+          <h2 id="results-heading" className="text-h3 break-words sm:text-h2">
             Results for “{query}”
           </h2>
-          <output>{resultCount(results.length)}</output>
+          <output className="text-meta text-muted-foreground">{resultCount(results.length)}</output>
           {results.length === 0 ? (
             <EmptyState title="No movies match">
               <p>Check the spelling or try a shorter title.</p>
