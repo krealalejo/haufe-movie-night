@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { ListItem, MovieDetail } from '../../../shared/types';
+import { Poster } from '@/components/Poster';
 import { Providers } from '@/components/Providers';
 import { Ratings } from '@/components/Ratings';
 import { formatRuntime, movieHref } from '@/lib/format';
@@ -26,41 +27,46 @@ export function TonightCard({ pick, listId, surprise = false }: Readonly<Tonight
   const subject = surprise ? `${item.title}, surprise pick` : item.title;
 
   return (
-    <article className="flex flex-col gap-6 rounded-lg border-2 bg-card p-6 text-card-foreground">
+    <article className="flex flex-col gap-6 rounded-lg border bg-card p-6 text-card-foreground shadow-glow">
       <div className="flex flex-col gap-6 sm:flex-row">
-        {item.posterUrl ? (
-          <img
-            src={item.posterUrl}
-            alt=""
-            width={185}
-            height={278}
-            loading="lazy"
-            className="h-auto w-40 shrink-0 self-start rounded-md"
-          />
-        ) : (
-          <div aria-hidden="true" className="h-60 w-40 shrink-0 rounded-md bg-muted" />
-        )}
+        <Poster
+          title={item.title}
+          posterUrl={item.posterUrl}
+          width={185}
+          height={278}
+          className="w-44 shrink-0 self-start overflow-hidden rounded-md shadow-lift motion-safe:-rotate-2"
+        />
         <div className="flex min-w-0 flex-col gap-3">
-          <h3 className="text-3xl leading-tight font-bold">
+          <p className="text-eyebrow text-primary-ink uppercase">
+            {surprise ? 'Surprise pick' : 'Tonight’s pick'}
+          </p>
+          <h3 className="text-h2 break-words sm:text-h1">
             <Link
               to={movieHref(item.tmdbId, listId)}
-              className="underline-offset-4 hover:underline"
+              className="no-underline underline-offset-4 hover:underline"
             >
               {item.title}
             </Link>
           </h3>
-          <p className="text-lg">{facts(item) || 'Year and runtime unknown'}</p>
+          <p className="text-[1.0625rem] text-muted-foreground">
+            {facts(item) || 'Year and runtime unknown'}
+          </p>
           {item.tags.length > 0 && (
             <ul aria-label="Tags" className="flex flex-wrap gap-2">
               {item.tags.map((tag) => (
-                <li key={tag} className="rounded-full border-2 px-3">
+                <li
+                  key={tag}
+                  className="inline-flex min-h-8 items-center rounded-pill border-2 border-border bg-secondary px-3 text-[0.9375rem] font-semibold text-secondary-foreground"
+                >
                   {tag}
                 </li>
               ))}
             </ul>
           )}
-          {item.note && <p className="max-w-prose italic">“{item.note}”</p>}
-          <p className="text-muted-foreground">Added by {item.addedBy.name}</p>
+          {item.note && (
+            <p className="max-w-prose border-l-3 border-primary pl-4 italic">“{item.note}”</p>
+          )}
+          <p className="text-meta text-muted-foreground">Added by {item.addedBy.name}</p>
         </div>
       </div>
 

@@ -9,6 +9,7 @@ import {
 
 describe('display settings storage', () => {
   it('returns defaults when nothing or garbage is stored', () => {
+    expect(DEFAULT_SETTINGS).toEqual({ textSize: 100, theme: 'dark' });
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
     localStorage.setItem('movie-night:display', '{oops');
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);

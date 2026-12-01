@@ -223,7 +223,7 @@ function Surprise({ pick, listId }: Readonly<{ pick: TonightPick; listId: string
       <p>Let chance choose any movie that matches.</p>
       <Button
         type="button"
-        variant="outline"
+        variant="accent"
         className="self-start"
         disabled={shuffling}
         onClick={() => (shown ? void revalidator.revalidate() : setShown(true))}

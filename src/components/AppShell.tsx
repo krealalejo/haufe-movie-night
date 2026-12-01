@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Toaster } from '@/components/ui/sonner';
 import { APP_NAME } from '@/hooks/usePageTitle';
 import { useSession } from '@/session/store';
-import { DisplaySettingsMenu } from '@/settings/DisplaySettingsMenu';
 import { LoadingState } from './states';
 
 export const NAV_ITEMS = [
@@ -41,20 +40,33 @@ export function AppShell() {
       >
         Skip to main content
       </a>
-      <header className="border-b-2">
+      <header className="border-b bg-background">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-          <Link to="/" className="text-2xl font-bold no-underline">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center gap-2 font-heading text-[1.375rem] font-extrabold tracking-[-0.02em] no-underline"
+          >
+            <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8 shrink-0">
+              <rect width="32" height="32" rx="6" className="fill-primary" />
+              <path
+                d="M8 10h16v12H8z"
+                fill="none"
+                strokeWidth="2.5"
+                className="stroke-primary-foreground"
+              />
+              <path d="M14 13l5 3-5 3z" className="fill-primary-foreground" />
+            </svg>
             {APP_NAME}
           </Link>
           {session && (
             <nav aria-label="Main">
-              <ul className="flex flex-wrap gap-2">
+              <ul className="flex flex-wrap gap-1">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
                       end={item.to === '/'}
-                      className="inline-flex min-h-11 items-center rounded-md px-3 font-medium underline-offset-8 hover:bg-muted aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-4"
+                      className="inline-flex min-h-11 items-center rounded-pill px-4 text-label text-muted-foreground no-underline transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
                     >
                       {item.label}
                     </NavLink>
@@ -63,9 +75,6 @@ export function AppShell() {
               </ul>
             </nav>
           )}
-          <div className="ml-auto">
-            <DisplaySettingsMenu />
-          </div>
         </div>
       </header>
       <main

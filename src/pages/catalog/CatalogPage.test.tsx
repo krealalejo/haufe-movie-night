@@ -54,7 +54,9 @@ describe('CatalogPage', () => {
       'href',
       '/movies/603',
     );
-    expect(within(action).getByText('TMDB 8.2/10')).toBeInTheDocument();
+    expect(within(action).getAllByRole('article')[0]).toHaveTextContent(
+      'TMDB rating 8.2 out of 10',
+    );
     expect(within(action).getByText('Year unknown')).toBeInTheDocument();
     expect(within(action).getByText('No TMDB rating')).toBeInTheDocument();
     expect(

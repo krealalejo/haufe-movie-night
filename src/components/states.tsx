@@ -7,9 +7,16 @@ export function LoadingState({ label = 'Loading…' }: Readonly<{ label?: string
 
 export function EmptyState({ title, children }: Readonly<{ title: string; children?: ReactNode }>) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed p-6">
-      <h2 className="text-2xl font-semibold">{title}</h2>
-      {children}
+    <div className="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed bg-card px-6 py-12 text-center text-card-foreground">
+      <div aria-hidden="true" className="mb-2 flex gap-1.5">
+        <span className="h-10.5 w-7 rounded-[0.375rem] bg-muted contrast:border" />
+        <span className="h-10.5 w-7 rounded-[0.375rem] bg-primary motion-safe:-translate-y-1.5 motion-safe:rotate-4" />
+        <span className="h-10.5 w-7 rounded-[0.375rem] bg-accent" />
+      </div>
+      <h2 className="text-h2 break-words">{title}</h2>
+      <div className="flex max-w-[44ch] flex-col items-center gap-3 text-muted-foreground">
+        {children}
+      </div>
     </div>
   );
 }
@@ -28,8 +35,11 @@ export function ErrorState({
   retrying = false,
 }: Readonly<ErrorStateProps>) {
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-lg border-2 border-destructive p-6">
-      <h2 className="text-2xl font-semibold">{title}</h2>
+    <div
+      role="alert"
+      className="flex flex-col items-start gap-3 rounded-lg border-2 border-destructive bg-destructive-soft p-6 text-foreground"
+    >
+      <h2 className="text-[1.625rem] leading-8 font-bold text-destructive">{title}</h2>
       <p>{message}</p>
       {onRetry && (
         <Button

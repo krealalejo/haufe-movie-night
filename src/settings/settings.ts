@@ -10,7 +10,7 @@ export interface DisplaySettings {
   theme: Theme;
 }
 
-export const DEFAULT_SETTINGS: DisplaySettings = { textSize: 100, theme: 'system' };
+export const DEFAULT_SETTINGS: DisplaySettings = { textSize: 100, theme: 'dark' };
 
 const STORAGE_KEY = 'movie-night:display';
 
