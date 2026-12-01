@@ -1,10 +1,11 @@
-import type { MovieDetail, MovieSummary, Rating } from '../../shared/types.js';
+import type { CatalogRow, MovieDetail, MovieSummary, Rating } from '../../shared/types.js';
 import type { OmdbClient } from './omdb.js';
 import type { TmdbClient } from './tmdb.js';
 
 export interface MovieService {
   search(query: string): Promise<MovieSummary[]>;
   details(tmdbId: number): Promise<MovieDetail>;
+  catalog(): Promise<CatalogRow[]>;
 }
 
 export interface MovieServiceDeps {
@@ -37,6 +38,25 @@ export function createMovieService({ tmdb, omdb, region }: MovieServiceDeps): Mo
       }
       ratings.push(...(await externalRatings(movie.imdbId)));
       return { ...movie, ratings, region };
+    },
+
+    async catalog() {
+      const genres = await tmdb.genres();
+      const rows = await Promise.allSettled(
+        genres.map(async (genre) => ({
+          genreId: genre.id,
+          genre: genre.name,
+          movies: await tmdb.popularInGenre(genre.id),
+        })),
+      );
+      const loaded = rows.flatMap((row) =>
+        row.status === 'fulfilled' && row.value.movies.length > 0 ? [row.value] : [],
+      );
+      const failure = rows.find((row) => row.status === 'rejected');
+      if (loaded.length === 0 && failure) {
+        throw failure.reason;
+      }
+      return loaded;
     },
   };
 }

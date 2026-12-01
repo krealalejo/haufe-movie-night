@@ -12,6 +12,11 @@ export function moviesRouter(getDb: DbProvider, movies: MovieService): Router {
   const router = Router();
   router.use('/movies', requireMember(getDb));
 
+  router.get('/catalog', requireMember(getDb), async (_req, res) => {
+    const rows = await movies.catalog().catch(toHttpError);
+    res.set('Cache-Control', 'private, max-age=3600').json(rows);
+  });
+
   router.get('/movies/search', async (req, res) => {
     const { q } = searchQuery.parse(req.query);
     const results = await movies.search(q).catch(toHttpError);

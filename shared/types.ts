@@ -17,6 +17,12 @@ export interface MovieSummary {
   tmdbRating: number | null;
 }
 
+export interface CatalogRow {
+  genreId: number;
+  genre: string;
+  movies: MovieSummary[];
+}
+
 export type RatingSource = 'TMDB' | 'IMDb' | 'Rotten Tomatoes' | 'Metacritic';
 
 export interface Rating {

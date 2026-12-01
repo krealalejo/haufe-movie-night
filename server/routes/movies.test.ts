@@ -3,7 +3,7 @@ import type { Express } from 'express';
 import type { Session } from '../../shared/types.js';
 import { UpstreamError } from '../movies/fetchJson.js';
 import type { MovieService } from '../movies/service.js';
-import { bearer, buildApp, fakeMovies, signUp } from '../test/app.js';
+import { bearer, buildApp, fakeMovies, movieSummary, signUp } from '../test/app.js';
 import { startTestDb, type TestDb } from '../test/mongo.js';
 
 describe('movies routes', () => {
@@ -93,5 +93,36 @@ describe('movies routes', () => {
       .set(...bearer(session));
     expect(res.status).toBe(500);
     error.mockRestore();
+  });
+
+  describe('GET /api/catalog', () => {
+    it('requires a member', async () => {
+      const res = await request(app).get('/api/catalog');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns the rows with an hour of browser caching', async () => {
+      const res = await request(app)
+        .get('/api/catalog')
+        .set(...bearer(session));
+      expect(res.status).toBe(200);
+      expect(res.headers['cache-control']).toBe('private, max-age=3600');
+      expect(res.body).toEqual([
+        { genreId: 878, genre: 'Science Fiction', movies: [movieSummary()] },
+      ]);
+    });
+
+    it('answers 502 when TMDB is down', async () => {
+      const broken: MovieService = {
+        ...fakeMovies(),
+        catalog: async () => {
+          throw new UpstreamError(503, 'TMDB');
+        },
+      };
+      const res = await request(buildApp({ getDb: testDb.getDb, movies: broken }))
+        .get('/api/catalog')
+        .set(...bearer(session));
+      expect(res.status).toBe(502);
+    });
   });
 });
