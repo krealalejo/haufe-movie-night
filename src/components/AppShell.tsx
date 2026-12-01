@@ -7,6 +7,7 @@ import { DisplaySettingsMenu } from '@/settings/DisplaySettingsMenu';
 import { LoadingState } from './states';
 
 export const NAV_ITEMS = [
+  { to: '/', label: 'Lists' },
   { to: '/search', label: 'Search' },
   { to: '/account', label: 'Account' },
 ] as const;
@@ -49,6 +50,7 @@ export function AppShell() {
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
+                      end={item.to === '/'}
                       className="inline-flex min-h-11 items-center rounded-md px-3 font-medium underline-offset-8 hover:bg-muted aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-4"
                     >
                       {item.label}

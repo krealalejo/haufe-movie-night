@@ -1,4 +1,4 @@
-import { formatRuntime, movieHref } from './format';
+import { formatDate, formatRuntime, movieHref } from './format';
 
 describe('formatRuntime', () => {
   it.each([
@@ -17,5 +17,11 @@ describe('movieHref', () => {
     expect(movieHref(348)).toBe('/movies/348');
     expect(movieHref(348, null)).toBe('/movies/348');
     expect(movieHref(348, 'list 1')).toBe('/movies/348?list=list%201');
+  });
+});
+
+describe('formatDate', () => {
+  it('writes the day, month name and year', () => {
+    expect(formatDate('2026-11-28T12:00:00.000Z')).toBe('28 November 2026');
   });
 });
