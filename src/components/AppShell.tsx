@@ -53,7 +53,7 @@ export function AppShell() {
       >
         Skip to main content
       </a>
-      <header className="border-b bg-background">
+      <header className="sticky top-0 z-40 border-b bg-background">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <Link
             to="/"
