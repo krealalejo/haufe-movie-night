@@ -6,7 +6,10 @@ import { useSession } from '@/session/store';
 import { DisplaySettingsMenu } from '@/settings/DisplaySettingsMenu';
 import { LoadingState } from './states';
 
-export const NAV_ITEMS = [{ to: '/account', label: 'Account' }] as const;
+export const NAV_ITEMS = [
+  { to: '/search', label: 'Search' },
+  { to: '/account', label: 'Account' },
+] as const;
 
 function useFocusHeadingOnNavigation() {
   const location = useLocation();
