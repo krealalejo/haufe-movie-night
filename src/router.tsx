@@ -5,6 +5,7 @@ import { LoadingState } from '@/components/states';
 import { AccountPage, accountAction } from '@/pages/account/AccountPage';
 import { GroupPage, groupAction, groupFeedLoader, groupLoader } from '@/pages/group/GroupPage';
 import { GroupsPage, groupsAction, groupsLoader } from '@/pages/groups/GroupsPage';
+import { JoinGroupPage, joinGroupAction, joinGroupLoader } from '@/pages/join/JoinGroupPage';
 import { JoinListPage, joinListAction, joinListLoader } from '@/pages/join/JoinListPage';
 import { ListPage, listAction, listLoader } from '@/pages/list/ListPage';
 import { ListsPage, listsAction, listsLoader } from '@/pages/lists/ListsPage';
@@ -64,6 +65,12 @@ export const routes: RouteObject[] = [
                 path: 'groups/:id/feed',
                 loader: groupFeedLoader,
                 shouldRevalidate: () => false,
+              },
+              {
+                path: 'join/group/:code',
+                element: <JoinGroupPage />,
+                loader: joinGroupLoader,
+                action: joinGroupAction,
               },
               { path: 'account', element: <AccountPage />, action: accountAction },
             ],
