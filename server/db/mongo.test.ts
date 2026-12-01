@@ -10,6 +10,9 @@ describe('createDbProvider', () => {
     expect(second).toBe(first);
     const indexes = await first.collection('members').indexes();
     expect(indexes.some((index) => index.key.tokenHash === 1 && index.unique)).toBe(true);
+    expect(
+      indexes.some((index) => index.key.usernameKey === 1 && index.unique && index.sparse),
+    ).toBe(true);
     await first.dropDatabase();
     await first.client.close();
   });

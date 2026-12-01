@@ -1,19 +1,55 @@
 import { randomUUID } from 'node:crypto';
-import type { Db } from 'mongodb';
+import { MongoServerError, type Db } from 'mongodb';
 import type { Member, Session } from '../../shared/types.js';
 import { collections } from '../db/collections.js';
+import { hashPassword, verifyAgainstNothing, verifyPassword } from './passwords.js';
 import { generateToken, hashToken } from './tokens.js';
 
-export async function createMember(db: Db, name: string): Promise<Session> {
+export function usernameKey(username: string): string {
+  return username.normalize('NFKC').toLowerCase();
+}
+
+export async function registerMember(
+  db: Db,
+  username: string,
+  password: string,
+): Promise<Session | null> {
   const token = generateToken();
-  const member: Member = { id: randomUUID(), name };
-  await collections.members(db).insertOne({
-    _id: member.id,
-    name: member.name,
-    tokenHash: hashToken(token),
-    createdAt: new Date(),
-  });
+  const member: Member = { id: randomUUID(), name: username };
+  try {
+    await collections.members(db).insertOne({
+      _id: member.id,
+      name: member.name,
+      usernameKey: usernameKey(username),
+      passwordHash: await hashPassword(password),
+      tokenHash: hashToken(token),
+      createdAt: new Date(),
+    });
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) {
+      return null;
+    }
+    throw error;
+  }
   return { member, token };
+}
+
+export async function logInMember(
+  db: Db,
+  username: string,
+  password: string,
+): Promise<Session | null> {
+  const members = collections.members(db);
+  const doc = await members.findOne({ usernameKey: usernameKey(username) });
+  const valid = doc?.passwordHash
+    ? await verifyPassword(password, doc.passwordHash)
+    : await verifyAgainstNothing(password);
+  if (!doc || !valid) {
+    return null;
+  }
+  const token = generateToken();
+  await members.updateOne({ _id: doc._id }, { $set: { tokenHash: hashToken(token) } });
+  return { member: { id: doc._id, name: doc.name }, token };
 }
 
 export async function findMemberByToken(db: Db, token: string): Promise<Member | null> {
