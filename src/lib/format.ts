@@ -23,3 +23,7 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso));
 }
+
+export function plural(count: number, one: string, many: string): string {
+  return count === 1 ? `1 ${one}` : `${count} ${many}`;
+}

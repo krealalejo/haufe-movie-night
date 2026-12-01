@@ -9,7 +9,7 @@ import { PlusIcon, PopcornIcon } from 'lucide-react';
 import type { ListItem, WatchList } from '../../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
-import { CopyLink } from '@/components/CopyLink';
+import { MembersSection } from '@/components/MembersSection';
 import { PageHeading } from '@/components/PageHeading';
 import { parseRating } from '@/components/StarRating';
 import { EmptyState } from '@/components/states';
@@ -18,7 +18,6 @@ import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
-import { useSession } from '@/session/store';
 import { ListItemCard } from './ListItemCard';
 
 export type ListItemResult = { done: string } | { error: string };
@@ -142,7 +141,6 @@ function ItemSection({ id, title, items, listId, empty }: Readonly<ItemSectionPr
 
 export function ListPage() {
   const list = useLoaderData<WatchList>();
-  const session = useSession();
   const [searchParams] = useSearchParams();
   usePageTitle(list.name);
 
@@ -202,24 +200,11 @@ export function ListPage() {
         </>
       )}
 
-      <section aria-labelledby="members-heading" className="flex flex-col gap-3">
-        <h2 id="members-heading" className="text-2xl font-semibold">
-          Members
-        </h2>
-        <ul className="flex flex-col gap-1">
-          {list.members.map((member) => (
-            <li key={member.id}>
-              {member.name}
-              {member.id === session?.member.id && ' (you)'}
-            </li>
-          ))}
-        </ul>
-        <CopyLink
-          url={inviteUrl(list.inviteCode)}
-          label="Invite link"
-          hint="Anyone with this link can join the list and add movies."
-        />
-      </section>
+      <MembersSection
+        members={list.members}
+        inviteUrl={inviteUrl(list.inviteCode)}
+        inviteHint="Anyone with this link can join the list and add movies."
+      />
     </div>
   );
 }

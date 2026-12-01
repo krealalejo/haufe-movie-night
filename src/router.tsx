@@ -3,6 +3,8 @@ import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
 import { LoadingState } from '@/components/states';
 import { AccountPage, accountAction } from '@/pages/account/AccountPage';
+import { GroupPage, groupAction, groupFeedLoader, groupLoader } from '@/pages/group/GroupPage';
+import { GroupsPage, groupsAction, groupsLoader } from '@/pages/groups/GroupsPage';
 import { JoinListPage, joinListAction, joinListLoader } from '@/pages/join/JoinListPage';
 import { ListPage, listAction, listLoader } from '@/pages/list/ListPage';
 import { ListsPage, listsAction, listsLoader } from '@/pages/lists/ListsPage';
@@ -45,6 +47,23 @@ export const routes: RouteObject[] = [
                 element: <MoviePage />,
                 loader: movieLoader,
                 action: movieAction,
+              },
+              {
+                path: 'groups',
+                element: <GroupsPage />,
+                loader: groupsLoader,
+                action: groupsAction,
+              },
+              {
+                path: 'groups/:id',
+                element: <GroupPage />,
+                loader: groupLoader,
+                action: groupAction,
+              },
+              {
+                path: 'groups/:id/feed',
+                loader: groupFeedLoader,
+                shouldRevalidate: () => false,
               },
               { path: 'account', element: <AccountPage />, action: accountAction },
             ],
