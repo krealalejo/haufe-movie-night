@@ -89,6 +89,9 @@ of their own lists from the feed.
       coverage gate stays at 80% or more in every category.
 - [ ] **Small backend fix**: trim whitespace in TMDB provider names (seen live: "Movistar Plus+
       Ficción Total ").
+- [ ] **Bundle size**: every page and its loader/action load on demand through React Router
+      `lazy`; React, React DOM and the router go to their own long-cached chunk; no chunk over
+      Vite's 500 kB warning.
 
 ---
 
@@ -204,3 +207,6 @@ Vercel deployment or reverting the merge commit.
   React practice.
 - `2026-12-01` — Owner chose shadcn's `cn` package over `clsx` + `tailwind-merge`, vendoring
   `shadcn/tailwind.css` instead of depending on the CLI, and the system font stack over Inter.
+- `2026-12-01` — Owner added route-level code splitting after the five blocks merged (initial
+  JS 650 kB / 205 kB gzip). The display settings menu stays in the first load on purpose: it
+  is the control a low-vision user needs first.
