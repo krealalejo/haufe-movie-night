@@ -53,7 +53,7 @@ describe('createTmdbClient', () => {
     ]);
   });
 
-  it('loads details with regional watch providers', async () => {
+  it('loads details with regional watch providers and trims their names', async () => {
     const fetchFn = vi.fn(async () =>
       jsonResponse({
         id: 603,
@@ -71,7 +71,7 @@ describe('createTmdbClient', () => {
             ES: {
               link: 'https://www.themoviedb.org/movie/603/watch?locale=ES',
               flatrate: [{ provider_name: 'Max', logo_path: '/max.png' }],
-              rent: [{ provider_name: 'Apple TV', logo_path: null }],
+              rent: [{ provider_name: '  Apple TV ', logo_path: null }],
             },
           },
         },
