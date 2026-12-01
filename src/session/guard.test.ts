@@ -1,0 +1,46 @@
+import { TEST_SESSION } from '@/test/session';
+import { requireSession, safeNext, welcomeUrl } from './guard';
+import { sessionStore } from './store';
+
+const args = (url: string) =>
+  ({ request: new Request(url), params: {}, context: {} }) as Parameters<typeof requireSession>[0];
+
+describe('safeNext', () => {
+  it.each([
+    ['/lists/1', '/lists/1'],
+    ['/join/list/abc?x=1', '/join/list/abc?x=1'],
+    [null, '/'],
+    ['', '/'],
+    ['https://evil.test', '/'],
+    ['//evil.test', '/'],
+    ['/\\evil.test', '/'],
+    ['/welcome?next=/x', '/'],
+  ])('maps %s to %s', (input, expected) => {
+    expect(safeNext(input)).toBe(expected);
+  });
+});
+
+describe('welcomeUrl', () => {
+  it('keeps the destination unless it is the start page', () => {
+    expect(welcomeUrl('/join/list/abc')).toBe('/welcome?next=%2Fjoin%2Flist%2Fabc');
+    expect(welcomeUrl('/')).toBe('/welcome');
+  });
+});
+
+describe('requireSession', () => {
+  it('redirects to the welcome screen with the destination', () => {
+    let thrown: unknown;
+    try {
+      requireSession(args('http://localhost/account?tab=1'));
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(Response);
+    expect((thrown as Response).headers.get('Location')).toBe('/welcome?next=%2Faccount%3Ftab%3D1');
+  });
+
+  it('lets members through', () => {
+    sessionStore.set(TEST_SESSION);
+    expect(requireSession(args('http://localhost/account'))).toBeNull();
+  });
+});

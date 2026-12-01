@@ -1,7 +1,12 @@
-export function App() {
+import { RouterProvider, type createBrowserRouter } from 'react-router';
+import { DisplaySettingsProvider } from '@/settings/DisplaySettingsContext';
+
+type AppRouter = ReturnType<typeof createBrowserRouter>;
+
+export function App({ router }: { router: AppRouter }) {
   return (
-    <main>
-      <h1>Movie Night</h1>
-    </main>
+    <DisplaySettingsProvider>
+      <RouterProvider router={router} />
+    </DisplaySettingsProvider>
   );
 }
