@@ -121,4 +121,36 @@ describe('createTmdbClient', () => {
       new UpstreamError(404, 'TMDB'),
     );
   });
+
+  it('lists movie genres', async () => {
+    const fetchFn = vi.fn(async () => jsonResponse({ genres: [{ id: 28, name: 'Action' }] }));
+    const genres = await createTmdbClient('secret', fetchFn).genres();
+
+    const [url] = fetchFn.mock.calls[0] as unknown as [URL];
+    expect(url.pathname).toBe('/3/genre/movie/list');
+    expect(genres).toEqual([{ id: 28, name: 'Action' }]);
+  });
+
+  it('loads the most popular well-rated movies of a genre', async () => {
+    const fetchFn = vi.fn(async () =>
+      jsonResponse({
+        results: [
+          { id: 1, title: 'Alien', release_date: '1979-05-25', poster_path: null, vote_count: 0 },
+        ],
+      }),
+    );
+    const movies = await createTmdbClient('secret', fetchFn).popularInGenre(878);
+
+    const [url] = fetchFn.mock.calls[0] as unknown as [URL];
+    expect(url.pathname).toBe('/3/discover/movie');
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      with_genres: '878',
+      sort_by: 'popularity.desc',
+      'vote_count.gte': '100',
+      include_adult: 'false',
+    });
+    expect(movies).toEqual([
+      { tmdbId: 1, title: 'Alien', year: 1979, posterUrl: null, overview: '', tmdbRating: null },
+    ]);
+  });
 });

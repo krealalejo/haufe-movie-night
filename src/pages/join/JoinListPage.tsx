@@ -9,7 +9,7 @@ const listInvite: InviteKind = {
   href: listHref,
   describe: (members) =>
     `You were invited to a shared watchlist with ${members}. Once you join, you can add movies, tag them and mark them as watched together.`,
-  home: { to: '/', label: 'Go to my lists' },
+  home: { to: '/lists', label: 'Go to my lists' },
 };
 
 export const joinListLoader = createJoinLoader(listInvite);

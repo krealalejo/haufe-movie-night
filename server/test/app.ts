@@ -1,6 +1,6 @@
 import request from 'supertest';
 import type { Express } from 'express';
-import type { MovieDetail, MovieSummary, Session } from '../../shared/types.js';
+import type { CatalogRow, MovieDetail, MovieSummary, Session } from '../../shared/types.js';
 import { createApp, type AppDeps } from '../app.js';
 import type { MovieService } from '../movies/service.js';
 
@@ -30,8 +30,12 @@ export function movieDetail(overrides: Partial<MovieDetail> = {}): MovieDetail {
   };
 }
 
-export function fakeMovies(catalog: MovieDetail[] = [movieDetail()]): MovieService {
+export function fakeMovies(
+  catalog: MovieDetail[] = [movieDetail()],
+  rows: CatalogRow[] = [{ genreId: 878, genre: 'Science Fiction', movies: [movieSummary()] }],
+): MovieService {
   return {
+    catalog: async () => rows,
     search: async (query) =>
       catalog.filter((movie) => movie.title.toLowerCase().includes(query.toLowerCase())),
     details: async (tmdbId) => {

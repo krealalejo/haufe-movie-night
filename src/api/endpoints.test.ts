@@ -27,6 +27,7 @@ describe('api endpoints', () => {
       undefined,
     ],
     ['getMovie', () => api.getMovie(348), 'GET', '/api/movies/348', undefined],
+    ['getCatalog', () => api.getCatalog(), 'GET', '/api/catalog', undefined],
     ['getLists', () => api.getLists(), 'GET', '/api/lists', undefined],
     ['createList', () => api.createList('Friday'), 'POST', '/api/lists', { name: 'Friday' }],
     ['getList', () => api.getList('l 1'), 'GET', '/api/lists/l%201', undefined],

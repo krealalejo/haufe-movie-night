@@ -7,7 +7,7 @@ import { renderApp } from '@/test/render';
 describe('ListsPage', () => {
   it('shows my lists with their counts', async () => {
     mockApi({ 'GET /api/lists': { body: LISTS } });
-    const { container } = renderApp('/');
+    const { container } = renderApp('/lists');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'My lists' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('My lists · Movie Night'));
@@ -30,7 +30,7 @@ describe('ListsPage', () => {
 
   it('explains what to do when there are no lists', async () => {
     mockApi({ 'GET /api/lists': { body: [] } });
-    const { container } = renderApp('/');
+    const { container } = renderApp('/lists');
 
     expect(await screen.findByRole('heading', { name: 'No lists yet' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Your lists' })).not.toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('ListsPage', () => {
       'POST /api/lists': { status: 201, body: created },
       'GET /api/lists/list-3': { body: created },
     });
-    const { user, router } = renderApp('/');
+    const { user, router } = renderApp('/lists');
 
     await user.type(await screen.findByLabelText('List name'), '  Rainy Sundays ');
     await user.click(screen.getByRole('button', { name: 'Create list' }));
@@ -61,7 +61,7 @@ describe('ListsPage', () => {
 
   it('asks for a name before creating', async () => {
     const { requests } = mockApi({ 'GET /api/lists': { body: LISTS } });
-    const { user } = renderApp('/');
+    const { user } = renderApp('/lists');
 
     await user.click(await screen.findByRole('button', { name: 'Create list' }));
 
@@ -75,7 +75,7 @@ describe('ListsPage', () => {
       'GET /api/lists': { body: LISTS },
       'POST /api/lists': { status: 400, body: { error: 'Name must be 60 characters or fewer' } },
     });
-    const { user } = renderApp('/');
+    const { user } = renderApp('/lists');
 
     await user.type(await screen.findByLabelText('List name'), 'Too long');
     await user.click(screen.getByRole('button', { name: 'Create list' }));
@@ -90,7 +90,7 @@ describe('ListsPage', () => {
     mockApi({ 'GET /api/lists': { body: LISTS } });
     const { api } = await import('@/api/endpoints');
     vi.spyOn(api, 'createList').mockRejectedValue(new Error('boom'));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/lists');
 
     await user.type(await screen.findByLabelText('List name'), 'Boom');
     await user.click(screen.getByRole('button', { name: 'Create list' }));

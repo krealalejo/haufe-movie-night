@@ -16,9 +16,24 @@ const detail: TmdbDetail = {
   providersLink: null,
 };
 
-function tmdbWith(movie: TmdbDetail): TmdbClient {
-  return { search: vi.fn(async () => []), details: vi.fn(async () => movie) };
+function tmdbWith(movie: TmdbDetail, overrides: Partial<TmdbClient> = {}): TmdbClient {
+  return {
+    search: vi.fn(async () => []),
+    details: vi.fn(async () => movie),
+    genres: vi.fn(async () => []),
+    popularInGenre: vi.fn(async () => []),
+    ...overrides,
+  };
 }
+
+const summary = {
+  tmdbId: 1,
+  title: 'Alien',
+  year: 1979,
+  posterUrl: null,
+  overview: '',
+  tmdbRating: 8.2,
+};
 
 describe('createMovieService', () => {
   it('delegates search to TMDB', async () => {
@@ -61,5 +76,44 @@ describe('createMovieService', () => {
     );
     expect(movie.ratings).toEqual([{ source: 'TMDB', value: '8.2/10' }]);
     warn.mockRestore();
+  });
+
+  describe('catalog', () => {
+    const genres = [
+      { id: 28, name: 'Action' },
+      { id: 99, name: 'Documentary' },
+      { id: 878, name: 'Science Fiction' },
+    ];
+
+    it('builds one row per genre in TMDB order, leaving out empty and failed genres', async () => {
+      const tmdb = tmdbWith(detail, {
+        genres: vi.fn(async () => genres),
+        popularInGenre: vi.fn(async (id: number) => {
+          if (id === 99) {
+            throw new Error('down');
+          }
+          return id === 28 ? [] : [summary];
+        }),
+      });
+      const rows = await createMovieService({ tmdb, omdb: undefined, region: 'ES' }).catalog();
+      expect(rows).toEqual([{ genreId: 878, genre: 'Science Fiction', movies: [summary] }]);
+    });
+
+    it('fails when every genre fails', async () => {
+      const tmdb = tmdbWith(detail, {
+        genres: vi.fn(async () => genres),
+        popularInGenre: vi.fn(async () => {
+          throw new Error('down');
+        }),
+      });
+      await expect(
+        createMovieService({ tmdb, omdb: undefined, region: 'ES' }).catalog(),
+      ).rejects.toThrow('down');
+    });
+
+    it('is empty when TMDB has no genres or only empty ones', async () => {
+      const service = createMovieService({ tmdb: tmdbWith(detail), omdb: undefined, region: 'ES' });
+      await expect(service.catalog()).resolves.toEqual([]);
+    });
   });
 });

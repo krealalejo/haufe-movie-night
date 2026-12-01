@@ -41,9 +41,16 @@ export interface TmdbDetail extends MovieSummary {
   providersLink: string | null;
 }
 
+export interface TmdbGenre {
+  id: number;
+  name: string;
+}
+
 export interface TmdbClient {
   search(query: string): Promise<MovieSummary[]>;
   details(tmdbId: number, region: string): Promise<TmdbDetail>;
+  genres(): Promise<TmdbGenre[]>;
+  popularInGenre(genreId: number): Promise<MovieSummary[]>;
 }
 
 export function imageUrl(path: string | null, size: 'w92' | 'w342'): string | null {
@@ -112,6 +119,27 @@ export function createTmdbClient(token: string, fetchFn: FetchFn = fetch): TmdbC
         providers: toProviders(regional),
         providersLink: regional?.link ?? null,
       };
+    },
+
+    async genres() {
+      const url = new URL(`${API}/genre/movie/list`);
+      url.search = new URLSearchParams({ language: 'en-US' }).toString();
+      const body = await fetchJson<{ genres: TmdbGenre[] }>(fetchFn, 'TMDB', url, { headers });
+      return body.genres;
+    },
+
+    async popularInGenre(genreId) {
+      const url = new URL(`${API}/discover/movie`);
+      url.search = new URLSearchParams({
+        with_genres: String(genreId),
+        sort_by: 'popularity.desc',
+        'vote_count.gte': '100',
+        include_adult: 'false',
+        language: 'en-US',
+        page: '1',
+      }).toString();
+      const body = await fetchJson<{ results: TmdbMovie[] }>(fetchFn, 'TMDB', url, { headers });
+      return body.results.map(toSummary);
     },
   };
 }

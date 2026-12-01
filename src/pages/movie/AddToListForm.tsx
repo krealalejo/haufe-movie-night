@@ -47,7 +47,7 @@ export function AddToListForm({ lists, preselectedListId }: Readonly<AddToListFo
     return (
       <p>
         You don’t have any lists yet.{' '}
-        <Link to="/" className="font-medium underline">
+        <Link to="/lists" className="font-medium underline">
           Create a list
         </Link>{' '}
         first, then come back to add this movie.

@@ -41,7 +41,7 @@ describe('JoinListPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Invite not valid' }),
     ).toBeInTheDocument();
     expect(screen.getByText('This invite link is not valid.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to my lists' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Go to my lists' })).toHaveAttribute('href', '/lists');
     expect(screen.queryByRole('button', { name: 'Join the list' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
