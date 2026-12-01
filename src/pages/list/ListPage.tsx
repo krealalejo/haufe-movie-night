@@ -5,7 +5,7 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from 'react-router';
-import { PlusIcon } from 'lucide-react';
+import { PlusIcon, PopcornIcon } from 'lucide-react';
 import type { ListItem, WatchList } from '../../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/states';
 import { buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/session/store';
 import { ListItemCard } from './ListItemCard';
@@ -70,10 +71,6 @@ export async function listAction({ params, request }: ActionFunctionArgs): Promi
 
 export function inviteUrl(inviteCode: string): string {
   return `${window.location.origin}/join/list/${inviteCode}`;
-}
-
-function uniqueTags(items: ListItem[]): string[] {
-  return [...new Set(items.flatMap((item) => item.tags))].sort((a, b) => a.localeCompare(b));
 }
 
 function countLabel(count: number): string {
@@ -161,13 +158,24 @@ export function ListPage() {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <PageHeading>{list.name}</PageHeading>
-        <Link
-          to={`/search?list=${encodeURIComponent(list.id)}`}
-          className={cn(buttonVariants(), 'self-start no-underline')}
-        >
-          <PlusIcon aria-hidden="true" />
-          Add a movie
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to={`/search?list=${encodeURIComponent(list.id)}`}
+            className={cn(buttonVariants(), 'no-underline')}
+          >
+            <PlusIcon aria-hidden="true" />
+            Add a movie
+          </Link>
+          {list.items.some((item) => item.watched === null) && (
+            <Link
+              to={`/tonight?list=${encodeURIComponent(list.id)}`}
+              className={cn(buttonVariants({ variant: 'outline' }), 'no-underline')}
+            >
+              <PopcornIcon aria-hidden="true" />
+              Pick for tonight
+            </Link>
+          )}
+        </div>
       </div>
 
       {list.items.length === 0 ? (

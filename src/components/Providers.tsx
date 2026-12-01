@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { ProviderKind, WatchProvider } from '../../shared/types';
 
 const KINDS: { kind: ProviderKind; label: string }[] = [
@@ -10,9 +11,18 @@ interface ProvidersProps {
   providers: WatchProvider[];
   link: string | null;
   region: string;
+  headingLevel?: 'h3' | 'h5';
+  movieTitle?: string;
 }
 
-export function Providers({ providers, link, region }: Readonly<ProvidersProps>) {
+export function Providers({
+  providers,
+  link,
+  region,
+  headingLevel: Heading = 'h3',
+  movieTitle,
+}: Readonly<ProvidersProps>) {
+  const idPrefix = useId();
   return (
     <div className="flex flex-col gap-4">
       {providers.length === 0 ? (
@@ -26,12 +36,13 @@ export function Providers({ providers, link, region }: Readonly<ProvidersProps>)
           return (
             <section
               key={kind}
-              aria-labelledby={`providers-${kind}`}
+              aria-labelledby={movieTitle ? undefined : `${idPrefix}-${kind}`}
+              aria-label={movieTitle ? `${label} for ${movieTitle}` : undefined}
               className="flex flex-col gap-2"
             >
-              <h3 id={`providers-${kind}`} className="text-xl font-semibold">
+              <Heading id={`${idPrefix}-${kind}`} className="text-xl font-semibold">
                 {label}
-              </h3>
+              </Heading>
               <ul className="flex flex-wrap gap-3">
                 {group.map((provider) => (
                   <li
