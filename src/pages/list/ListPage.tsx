@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/states';
 import { buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/session/store';
 import { ListItemCard } from './ListItemCard';
@@ -70,10 +71,6 @@ export async function listAction({ params, request }: ActionFunctionArgs): Promi
 
 export function inviteUrl(inviteCode: string): string {
   return `${window.location.origin}/join/list/${inviteCode}`;
-}
-
-function uniqueTags(items: ListItem[]): string[] {
-  return [...new Set(items.flatMap((item) => item.tags))].sort((a, b) => a.localeCompare(b));
 }
 
 function countLabel(count: number): string {

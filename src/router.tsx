@@ -9,6 +9,7 @@ import { ListsPage, listsAction, listsLoader } from '@/pages/lists/ListsPage';
 import { MoviePage, movieAction, movieLoader } from '@/pages/movie/MoviePage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { SearchPage, searchLoader } from '@/pages/search/SearchPage';
+import { TonightPage, tonightLoader } from '@/pages/tonight/TonightPage';
 import { requireSession } from '@/session/guard';
 import { WelcomePage, welcomeAction, welcomeLoader } from '@/session/WelcomePage';
 
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
                 loader: joinListLoader,
                 action: joinListAction,
               },
+              { path: 'tonight', element: <TonightPage />, loader: tonightLoader },
               { path: 'search', element: <SearchPage />, loader: searchLoader },
               {
                 path: 'movies/:tmdbId',
