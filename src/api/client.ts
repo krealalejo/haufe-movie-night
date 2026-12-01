@@ -28,7 +28,7 @@ function buildUrl(path: string, query: RequestOptions['query']): string {
     }
   });
   const search = params.toString();
-  return `/api${path}${search ? `?${search}` : ''}`;
+  return search ? `/api${path}?${search}` : `/api${path}`;
 }
 
 async function readErrorMessage(response: Response): Promise<string> {

@@ -16,20 +16,23 @@ export interface RecordedRequest {
 
 export function mockApi(handlers: Record<string, Handler> = {}) {
   const requests: RecordedRequest[] = [];
-  const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const url = new URL(String(input), 'http://localhost');
+  const fetchMock = vi.fn((input: RequestInfo | URL, init: RequestInit = {}) => {
+    const href = input instanceof Request ? input.url : input.toString();
+    const url = new URL(href, 'http://localhost');
     const method = init.method ?? 'GET';
     const body = typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
     requests.push({ method, url, headers: (init.headers ?? {}) as Record<string, string>, body });
     const handler = handlers[`${method} ${url.pathname}`];
     if (!handler) {
-      throw new TypeError(`No mock for ${method} ${url.pathname}`);
+      return Promise.reject(new TypeError(`No mock for ${method} ${url.pathname}`));
     }
     const { status = 200, body: responseBody } =
       typeof handler === 'function' ? handler({ url, body }) : handler;
-    return new Response(
-      status === 204 || responseBody === undefined ? null : JSON.stringify(responseBody),
-      { status, headers: { 'Content-Type': 'application/json' } },
+    return Promise.resolve(
+      new Response(
+        status === 204 || responseBody === undefined ? null : JSON.stringify(responseBody),
+        { status, headers: { 'Content-Type': 'application/json' } },
+      ),
     );
   });
   vi.stubGlobal('fetch', fetchMock);

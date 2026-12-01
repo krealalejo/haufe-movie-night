@@ -30,7 +30,7 @@ function useSystemDark(): boolean {
   return dark;
 }
 
-export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
+export function DisplaySettingsProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [settings, setSettings] = useState(loadSettings);
   const systemDark = useSystemDark();
 

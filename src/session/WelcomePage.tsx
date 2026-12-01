@@ -37,7 +37,8 @@ export async function welcomeAction({
   request,
 }: ActionFunctionArgs): Promise<WelcomeActionData | Response> {
   const form = await request.formData();
-  const name = String(form.get('name') ?? '').trim();
+  const rawName = form.get('name');
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
   if (!name) {
     return { error: 'Enter a display name to continue.' };
   }

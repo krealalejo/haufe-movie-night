@@ -29,7 +29,7 @@ function messageOf(error: unknown): string {
   return 'The page could not be loaded. Try again in a moment.';
 }
 
-function GeneralError({ error }: { error: unknown }) {
+function GeneralError({ error }: Readonly<{ error: unknown }>) {
   usePageTitle('Something went wrong');
   const revalidator = useRevalidator();
   return (

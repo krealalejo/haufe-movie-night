@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 
-export function LoadingState({ label = 'Loading…' }: { label?: string }) {
-  return (
-    <p role="status" className="text-muted-foreground">
-      {label}
-    </p>
-  );
+export function LoadingState({ label = 'Loading…' }: Readonly<{ label?: string }>) {
+  return <output className="block text-muted-foreground">{label}</output>;
 }
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+export function EmptyState({ title, children }: Readonly<{ title: string; children?: ReactNode }>) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-dashed p-6">
       <h2 className="text-2xl font-semibold">{title}</h2>
@@ -30,7 +26,7 @@ export function ErrorState({
   message,
   onRetry,
   retrying = false,
-}: ErrorStateProps) {
+}: Readonly<ErrorStateProps>) {
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-lg border-2 border-destructive p-6">
       <h2 className="text-2xl font-semibold">{title}</h2>

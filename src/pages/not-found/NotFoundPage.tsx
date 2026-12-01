@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { PageHeading } from '@/components/PageHeading';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
-export function NotFoundContent({ message }: { message?: string | undefined }) {
+export function NotFoundContent({ message }: Readonly<{ message?: string }>) {
   usePageTitle('Page not found');
   return (
     <div className="flex flex-col gap-6">
