@@ -195,8 +195,10 @@ describe('ListPage', () => {
     const card = await findCard('Alien');
     await user.click(card.getByRole('button', { name: 'Mark as watched: Alien' }));
     const rating = card.getByRole('radiogroup', { name: 'How was Alien?' });
-    expect(within(rating).getByRole('radio', { name: 'No rating' })).toBeChecked();
+    expect(within(rating).queryByRole('radio', { checked: true })).not.toBeInTheDocument();
+    expect(card.getByText('No rating')).toBeInTheDocument();
     await user.click(within(rating).getByRole('radio', { name: '5 stars' }));
+    expect(within(rating).getByRole('radio', { name: '5 stars' })).toBeChecked();
     await expectNoAxeViolations(container);
     await user.click(card.getByRole('button', { name: 'Mark as watched' }));
 
@@ -213,6 +215,10 @@ describe('ListPage', () => {
 
     const card = await findCard('Alien');
     await user.click(card.getByRole('button', { name: 'Mark as watched: Alien' }));
+    await user.click(card.getByRole('radio', { name: '3 stars' }));
+    await user.click(card.getByRole('button', { name: 'Clear rating' }));
+    expect(card.getByRole('radio', { name: '1 star' })).toHaveFocus();
+    expect(card.queryByRole('radio', { checked: true })).not.toBeInTheDocument();
     await user.click(card.getByRole('button', { name: 'Mark as watched' }));
 
     await screen.findByText('Alien marked as watched');

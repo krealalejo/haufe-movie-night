@@ -14,7 +14,7 @@ describe('MovieCard', () => {
       '/movies/348?list=list-1',
     );
     expect(screen.getByText('1979')).toBeInTheDocument();
-    expect(screen.getByText('TMDB 8.2/10')).toBeInTheDocument();
+    expect(screen.getByRole('article')).toHaveTextContent('TMDB rating 8.2 out of 10');
     expect(document.querySelector('img')).toHaveAttribute('alt', '');
   });
 
@@ -27,6 +27,9 @@ describe('MovieCard', () => {
     expect(screen.getByText('Year unknown')).toBeInTheDocument();
     expect(screen.getByText('No TMDB rating')).toBeInTheDocument();
     expect(document.querySelector('img')).toBeNull();
+    const art = document.querySelector('[data-tone]');
+    expect(art).toHaveAttribute('aria-hidden', 'true');
+    expect(art).toHaveTextContent('A');
   });
 });
 

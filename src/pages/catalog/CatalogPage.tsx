@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import type { CatalogRow, MovieSummary } from '../../../shared/types';
 import { api } from '@/api/endpoints';
-import { MovieCard } from '@/components/MovieCard';
+import { MovieCard, RatingBadge } from '@/components/MovieCard';
+import { Poster, toneAt, type PosterTone } from '@/components/Poster';
 import { PageHeading } from '@/components/PageHeading';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -19,28 +20,31 @@ function genreAnchor(row: CatalogRow): string {
   return `genre-${row.genreId}`;
 }
 
-function PosterCard({ movie }: Readonly<{ movie: MovieSummary }>) {
+function PosterCard({ movie, tone }: Readonly<{ movie: MovieSummary; tone: PosterTone }>) {
   return (
-    <article className="flex h-full flex-col gap-2 rounded-lg border-2 bg-card p-3 text-card-foreground">
-      {movie.posterUrl ? (
-        <img
-          src={movie.posterUrl}
-          alt=""
+    <article className="group relative flex h-full flex-col gap-2 rounded-lg outline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-ring">
+      <div className="relative overflow-hidden rounded-lg bg-muted shadow-card transition-[translate,box-shadow] duration-200 ease-out group-focus-within:-translate-y-1 group-focus-within:shadow-lift group-hover:-translate-y-1 group-hover:shadow-lift contrast:border">
+        <Poster
+          title={movie.title}
+          posterUrl={movie.posterUrl}
           width={342}
           height={513}
-          loading="lazy"
-          className="aspect-2/3 h-auto w-full rounded-md object-cover"
+          tone={tone}
         />
-      ) : (
-        <div aria-hidden="true" className="aspect-2/3 w-full rounded-md bg-muted" />
-      )}
-      <h3 className="text-xl leading-snug font-semibold">
-        <Link to={movieHref(movie.tmdbId)} className="underline-offset-4 hover:underline">
+        <RatingBadge
+          rating={movie.tmdbRating}
+          className="absolute bottom-2 left-2 bg-popover text-foreground"
+        />
+      </div>
+      <h3 className="mt-1 text-[1.25rem] leading-[1.625rem] font-bold tracking-[-0.01em] break-words">
+        <Link
+          to={movieHref(movie.tmdbId)}
+          className="no-underline underline-offset-4 group-hover:underline after:absolute after:inset-0 focus-visible:outline-none"
+        >
           {movie.title}
         </Link>
       </h3>
-      <p>{movie.year ?? 'Year unknown'}</p>
-      <p>{movie.tmdbRating === null ? 'No TMDB rating' : `TMDB ${movie.tmdbRating}/10`}</p>
+      <p className="text-meta text-muted-foreground">{movie.year ?? 'Year unknown'}</p>
     </article>
   );
 }
@@ -89,9 +93,16 @@ function GenreRow({ row, scrolling }: Readonly<{ row: CatalogRow; scrolling: boo
             : 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
         }
       >
-        {row.movies.map((movie) => (
-          <li key={movie.tmdbId} className={scrolling ? 'md:w-56 md:shrink-0 md:snap-start' : ''}>
-            {scrolling ? <PosterCard movie={movie} /> : <MovieCard movie={movie} />}
+        {row.movies.map((movie, index) => (
+          <li
+            key={movie.tmdbId}
+            className={scrolling ? 'md:w-56 md:shrink-0 md:snap-start md:pt-1' : ''}
+          >
+            {scrolling ? (
+              <PosterCard movie={movie} tone={toneAt(index)} />
+            ) : (
+              <MovieCard movie={movie} />
+            )}
           </li>
         ))}
       </ul>

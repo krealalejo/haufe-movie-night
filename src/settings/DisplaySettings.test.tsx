@@ -1,28 +1,23 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import { renderApp } from '@/test/render';
 import { DisplaySettingsProvider, useDisplaySettings } from './DisplaySettingsContext';
-import { loadSettings } from './settings';
+import { saveSettings } from './settings';
 
 describe('display settings', () => {
-  it('changes text size and theme from the header menu and remembers them', async () => {
-    const { user } = renderApp('/account');
+  it('opens in Night by default and applies saved settings without a header menu', async () => {
+    renderApp('/account');
     await screen.findByRole('heading', { level: 1, name: 'Account' });
+    expect(document.documentElement).toHaveClass('dark');
+    expect(document.documentElement).not.toHaveClass('contrast');
+    expect(screen.queryByRole('button', { name: 'Display' })).not.toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole('button', { name: 'Display' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: '200%' }));
+  it('applies saved text size and theme on load', async () => {
+    saveSettings({ textSize: 200, theme: 'contrast' });
+    renderApp('/account');
+    await screen.findByRole('heading', { level: 1, name: 'Account' });
     expect(document.documentElement.style.getPropertyValue('--text-scale')).toBe('2');
-
-    expect(screen.getByRole('menuitemradio', { name: '200%' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await user.click(screen.getByRole('menuitemradio', { name: 'High contrast' }));
-    expect(document.documentElement).toHaveClass('contrast');
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: 'Display' })).toHaveFocus();
-
-    expect(loadSettings()).toEqual({ textSize: 200, theme: 'contrast' });
+    expect(document.documentElement).toHaveClass('dark', 'contrast');
   });
 
   it('follows OS colour scheme changes for the system theme', () => {
@@ -35,6 +30,7 @@ describe('display settings', () => {
       },
       removeEventListener,
     }));
+    saveSettings({ textSize: 100, theme: 'system' });
 
     const { result, unmount } = renderHook(() => useDisplaySettings(), {
       wrapper: DisplaySettingsProvider,
