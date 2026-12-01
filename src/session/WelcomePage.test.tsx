@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { expectNoAxeViolations } from '@/test/axe';
 import { mockApi } from '@/test/fetchMock';
 import { renderApp, TEST_SESSION } from '@/test/render';
@@ -13,7 +13,7 @@ describe('WelcomePage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Welcome to Movie Night' }),
     ).toBeInTheDocument();
     expect(router.state.location.search).toBe('?next=%2Faccount');
-    expect(document.title).toBe('Welcome · Movie Night');
+    await waitFor(() => expect(document.title).toBe('Welcome · Movie Night'));
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Your display name'), '  Ada  ');
