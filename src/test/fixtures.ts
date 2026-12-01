@@ -1,4 +1,11 @@
-import type { ListSummary, MovieDetail, MovieSummary, WatchList } from '../../shared/types';
+import type {
+  ListItem,
+  ListSummary,
+  Member,
+  MovieDetail,
+  MovieSummary,
+  WatchList,
+} from '../../shared/types';
 import { TEST_SESSION } from './session';
 
 export const ALIEN: MovieSummary = {
@@ -36,4 +43,45 @@ export const LISTS: ListSummary[] = [
 
 export function watchList(id: string, name: string): WatchList {
   return { id, name, inviteCode: 'abcdefghijkl', members: [TEST_SESSION.member], items: [] };
+}
+
+export const SAM: Member = { id: 'member-2', name: 'Sam' };
+
+export function listItem(overrides: Partial<ListItem> = {}): ListItem {
+  return {
+    tmdbId: ALIEN.tmdbId,
+    title: ALIEN.title,
+    year: ALIEN.year,
+    posterUrl: ALIEN.posterUrl,
+    runtime: 117,
+    tmdbRating: ALIEN.tmdbRating,
+    genres: ['Horror'],
+    tags: ['scary'],
+    note: 'Sam loves it',
+    addedBy: SAM,
+    addedAt: '2026-11-20T20:00:00.000Z',
+    watched: null,
+    ...overrides,
+  };
+}
+
+export const HEAT = listItem({
+  tmdbId: 949,
+  title: 'Heat',
+  year: 1995,
+  posterUrl: null,
+  runtime: 170,
+  tmdbRating: null,
+  tags: ['long', 'crime'],
+  note: '',
+  addedBy: TEST_SESSION.member,
+  watched: { at: '2026-11-28T21:30:00.000Z', by: TEST_SESSION.member, rating: 4 },
+});
+
+export function fullList(): WatchList {
+  return {
+    ...watchList('list-1', 'With Sam'),
+    members: [TEST_SESSION.member, SAM],
+    items: [listItem(), HEAT],
+  };
 }

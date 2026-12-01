@@ -13,3 +13,13 @@ export function formatRuntime(minutes: number | null): string | null {
 export function movieHref(tmdbId: number, listId?: string | null): string {
   return listId ? `/movies/${tmdbId}?list=${encodeURIComponent(listId)}` : `/movies/${tmdbId}`;
 }
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+export function formatDate(iso: string): string {
+  return dateFormat.format(new Date(iso));
+}

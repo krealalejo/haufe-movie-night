@@ -1,4 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
+import { mockApi } from '@/test/fetchMock';
+import { LISTS } from '@/test/fixtures';
 import { renderApp } from '@/test/render';
 
 describe('AppShell', () => {
@@ -16,10 +18,12 @@ describe('AppShell', () => {
     await waitFor(() => expect(document.title).toBe('Account · Movie Night'));
   });
 
-  it('sends the start page to search for now', async () => {
-    const { router } = renderApp('/');
-    await screen.findByRole('heading', { level: 1, name: 'Search movies' });
-    expect(router.state.location.pathname).toBe('/search');
+  it('starts on my lists', async () => {
+    mockApi({ 'GET /api/lists': { body: LISTS } });
+    renderApp('/');
+    await screen.findByRole('heading', { level: 1, name: 'My lists' });
+    expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Search' })).not.toHaveAttribute('aria-current');
   });
 
   it('moves focus to the page heading after navigation', async () => {
