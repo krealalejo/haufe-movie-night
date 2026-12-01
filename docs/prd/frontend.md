@@ -31,8 +31,9 @@ of their own lists from the feed.
 - [ ] **API client** (`src/api/`): typed functions for every endpoint using `shared/types.ts`,
       bearer token from the session, a typed `ApiError` carrying the API's readable message.
 - [ ] **Session**: the member and token kept in `localStorage`. With no session, every route
-      shows the Welcome screen (choose a display name) and then continues to where the user was
-      going. That includes invite links.
+      redirects to Log in (`/login`, with a link to Register at `/register`) and then continues
+      to where the user was going. That includes invite links. Too many failed attempts show the
+      API's "try again in N minutes" message.
 - [ ] **Display settings**, kept per browser: text size 100 / 125 / 150 / 175 / 200%; theme
       light / dark / high contrast, defaulting to the OS preference; respects
       `prefers-reduced-motion`.
@@ -66,7 +67,7 @@ of their own lists from the feed.
 - [ ] **Share dialog**: from a watched movie, pick one or more groups, add a comment and rating.
 - [ ] **Join** (`/join/list/:code`, `/join/group/:code`): preview the name and member count,
       then join and go to it; show a clear message for invalid links.
-- [ ] **Account** (`/account`): my name; "Forget me on this browser" (clears the session);
+- [ ] **Account** (`/account`): my name; "Log out" (clears the session on this browser);
       "Delete my account" with an in-page confirmation that says what will be removed.
 - [ ] **Not found** page for unknown routes.
 
@@ -139,7 +140,7 @@ shadcn but no longer its default.
 | Path | Purpose |
 |------|---------|
 | `src/api/` | `client.ts` (fetch wrapper, `ApiError`), `endpoints.ts` (one typed function per endpoint) |
-| `src/session/` | Session store (`useSyncExternalStore` over `localStorage`), Welcome screen, `requireSession` loader guard |
+| `src/session/` | Session store (`useSyncExternalStore` over `localStorage`), Log in and Register screens, `requireSession` loader guard |
 | `src/settings/` | Display settings context, settings control |
 | `src/router.tsx` | `createBrowserRouter` route tree with loaders, actions and error elements |
 | `src/hooks/` | `usePageTitle`, `useAnnouncer` |
@@ -195,6 +196,8 @@ Vercel deployment or reverting the merge commit.
 3. `feat/watchlists-ui`: Lists, List page, item actions, Join list.
 4. `feat/tonight-picker-ui`: Tonight page.
 5. `feat/groups-and-sharing-ui`: Groups, Group feed, Share dialog, Join group, add from feed.
+6. `feat/password-login`: register and log in with a password, login limits, Log in and
+   Register screens replace Welcome.
 
 ---
 
@@ -210,3 +213,5 @@ Vercel deployment or reverting the merge commit.
 - `2026-12-01` — Owner added route-level code splitting after the five blocks merged (initial
   JS 650 kB / 205 kB gzip). The display settings menu stays in the first load on purpose: it
   is the control a low-vision user needs first.
+- `2026-12-01` — Owner replaced the display-name-only identity with username + password
+  login, limited in MongoDB against brute force, in its own branch.
