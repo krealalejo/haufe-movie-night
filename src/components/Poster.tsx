@@ -52,15 +52,14 @@ export function Poster({
       aria-hidden="true"
       data-tone={tone}
       className={cn(
-        '@container relative flex aspect-2/3 w-full items-end overflow-hidden',
+        '@container flex aspect-2/3 w-full items-center justify-center overflow-hidden',
         TONE_CLASSES[tone],
         className,
       )}
     >
-      <span className="absolute -top-[8%] -right-[6%] font-heading text-[90cqw] leading-none font-extrabold tracking-tighter opacity-90">
+      <span className="font-heading text-[64cqw] leading-none font-extrabold tracking-tighter">
         {[...title.trim()][0]?.toUpperCase() ?? '?'}
       </span>
-      <span className="relative h-[22%] w-full bg-scrim" />
     </div>
   );
 }

@@ -1,9 +1,9 @@
-import { Link } from 'react-router';
 import type { ListItem, MovieDetail } from '../../../shared/types';
 import { Poster } from '@/components/Poster';
 import { Providers } from '@/components/Providers';
 import { Ratings } from '@/components/Ratings';
-import { formatRuntime, movieHref } from '@/lib/format';
+import { MovieLink } from '@/components/MovieLink';
+import { formatRuntime } from '@/lib/format';
 
 export interface TonightPick {
   item: ListItem;
@@ -41,12 +41,13 @@ export function TonightCard({ pick, listId, surprise = false }: Readonly<Tonight
             {surprise ? 'Surprise pick' : 'Tonight’s pick'}
           </p>
           <h3 className="text-h2 break-words sm:text-h1">
-            <Link
-              to={movieHref(item.tmdbId, listId)}
+            <MovieLink
+              tmdbId={item.tmdbId}
+              listId={listId}
               className="no-underline underline-offset-4 hover:underline"
             >
               {item.title}
-            </Link>
+            </MovieLink>
           </h3>
           <p className="text-[1.0625rem] text-muted-foreground">
             {facts(item) || 'Year and runtime unknown'}

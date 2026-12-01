@@ -10,11 +10,13 @@ import {
 } from 'react-router';
 import type { InvitePreview } from '../../../shared/types';
 import { ApiError } from '@/api/client';
+import { Avatar, CARD, Eyebrow } from '@/components/layout';
 import { PageHeading } from '@/components/PageHeading';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 export interface InviteKind {
   noun: string;
@@ -66,15 +68,19 @@ export function createJoinAction(kind: InviteKind) {
 function InvalidInvite({ message, kind }: Readonly<{ message: string; kind: InviteKind }>) {
   usePageTitle('Invite not valid');
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-5 py-6 text-center sm:py-12">
+      <Eyebrow className="text-destructive">Invite</Eyebrow>
       <PageHeading>Invite not valid</PageHeading>
-      <p>{message}.</p>
-      <p>Ask the friend who sent it for a new link. It may have been mistyped or cut short.</p>
-      <p>
-        <Link to={kind.home.to} className="font-medium underline">
-          {kind.home.label}
-        </Link>
+      <p className="text-body-lg">{message}.</p>
+      <p className="text-muted-foreground">
+        Ask the friend who sent it for a new link. It may have been mistyped or cut short.
       </p>
+      <Link
+        to={kind.home.to}
+        className={cn(buttonVariants({ variant: 'outline' }), 'mt-2 no-underline')}
+      >
+        {kind.home.label}
+      </Link>
     </div>
   );
 }
@@ -86,19 +92,30 @@ function JoinInvite({ preview, kind }: Readonly<{ preview: InvitePreview; kind: 
   const joining = navigation.state !== 'idle';
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeading>Join “{preview.name}”</PageHeading>
-      <p>{kind.describe(plural(preview.memberCount, 'member', 'members'))}</p>
-      {error && (
-        <p role="alert" className="font-medium text-destructive">
-          {error}
+    <div className="mx-auto w-full max-w-xl py-2 sm:py-10">
+      <div
+        className={cn(
+          CARD,
+          'flex flex-col items-center gap-5 border-primary/40 px-5 py-8 text-center shadow-glow sm:px-10 sm:py-12',
+        )}
+      >
+        <Avatar name={preview.name} className="size-20 rounded-lg text-[2.5rem]" />
+        <Eyebrow>You’re invited</Eyebrow>
+        <PageHeading>Join “{preview.name}”</PageHeading>
+        <p className="text-body-lg">
+          {kind.describe(plural(preview.memberCount, 'member', 'members'))}
         </p>
-      )}
-      <Form method="post">
-        <Button type="submit" disabled={joining}>
-          {joining ? 'Joining…' : `Join the ${kind.noun}`}
-        </Button>
-      </Form>
+        {error && (
+          <p role="alert" className="font-medium text-destructive">
+            {error}
+          </p>
+        )}
+        <Form method="post" className="w-full sm:w-auto">
+          <Button type="submit" size="lg" className="w-full" disabled={joining}>
+            {joining ? 'Joining…' : `Join the ${kind.noun}`}
+          </Button>
+        </Form>
+      </div>
     </div>
   );
 }

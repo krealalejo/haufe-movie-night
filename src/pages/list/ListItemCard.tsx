@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { Link, useFetcher } from 'react-router';
+import { CheckCircle2Icon } from 'lucide-react';
+import { useFetcher } from 'react-router';
 import type { ListItem } from '../../../shared/types';
 import { StarRating, starsLabel } from '@/components/StarRating';
 import { TagInput } from '@/components/TagInput';
@@ -16,7 +17,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDate, formatRuntime, movieHref } from '@/lib/format';
+import { CARD, TAG_PILL } from '@/components/layout';
+import { MovieLink } from '@/components/MovieLink';
+import { Poster } from '@/components/Poster';
+import { formatDate, formatRuntime } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { MAX_NOTE_LENGTH } from '@/pages/movie/AddToListForm';
 import type { ListItemResult } from './ListPage';
 import { ShareDialog } from './ShareDialog';
@@ -68,8 +73,11 @@ function facts(item: ListItem): string {
 function WatchedLine({ watched }: Readonly<{ watched: NonNullable<ListItem['watched']> }>) {
   const rating = watched.rating === null ? 'no rating' : starsLabel(watched.rating);
   return (
-    <p className="font-medium">
-      Watched on {formatDate(watched.at)} by {watched.by.name}, {rating}.
+    <p className="inline-flex items-start gap-2 self-start rounded-md bg-spotlight-soft px-3 py-1.5 font-semibold text-spotlight contrast:border">
+      <CheckCircle2Icon aria-hidden="true" className="mt-1 size-5 shrink-0" />
+      <span>
+        Watched on {formatDate(watched.at)} by {watched.by.name}, {rating}.
+      </span>
     </p>
   );
 }
@@ -186,44 +194,39 @@ export function ListItemCard({ item, listId }: Readonly<ListItemCardProps>) {
   useModeFocus(mode, cardRef);
 
   return (
-    <article
-      ref={cardRef}
-      className="flex flex-col gap-4 rounded-lg border-2 bg-card p-4 text-card-foreground"
-    >
-      <div className="flex gap-4">
-        {item.posterUrl ? (
-          <img
-            src={item.posterUrl}
-            alt=""
-            width={92}
-            height={138}
-            loading="lazy"
-            className="h-auto w-24 shrink-0 self-start rounded-md"
-          />
-        ) : (
-          <div aria-hidden="true" className="h-36 w-24 shrink-0 rounded-md bg-muted" />
-        )}
-        <div className="flex min-w-0 flex-col gap-2">
-          <h3 className="text-xl leading-snug font-semibold">
-            <Link
-              to={movieHref(item.tmdbId, listId)}
-              className="underline-offset-4 hover:underline"
+    <article ref={cardRef} className={cn(CARD, 'flex flex-col gap-4 p-4 sm:p-5')}>
+      <div className="flex flex-wrap gap-4 sm:gap-5">
+        <Poster
+          title={item.title}
+          posterUrl={item.posterUrl}
+          width={92}
+          height={138}
+          className="w-20 shrink-0 self-start overflow-hidden rounded-sm sm:w-28 contrast:border"
+        />
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2">
+          <h3 className="text-h3 break-words">
+            <MovieLink
+              tmdbId={item.tmdbId}
+              listId={listId}
+              className="no-underline underline-offset-4 hover:underline"
             >
               {item.title}
-            </Link>
+            </MovieLink>
           </h3>
-          <p>{facts(item)}</p>
+          <p className="text-meta text-muted-foreground">{facts(item)}</p>
           {item.tags.length > 0 && (
             <ul aria-label="Tags" className="flex flex-wrap gap-2">
               {item.tags.map((tag) => (
-                <li key={tag} className="rounded-full border-2 px-3">
+                <li key={tag} className={TAG_PILL}>
                   {tag}
                 </li>
               ))}
             </ul>
           )}
-          {item.note && <p className="max-w-prose italic">“{item.note}”</p>}
-          <p className="text-muted-foreground">Added by {item.addedBy.name}</p>
+          {item.note && (
+            <p className="max-w-prose border-l-3 border-primary pl-3 italic">“{item.note}”</p>
+          )}
+          <p className="text-meta text-muted-foreground">Added by {item.addedBy.name}</p>
           {item.watched && <WatchedLine watched={item.watched} />}
         </div>
       </div>
@@ -238,7 +241,7 @@ export function ListItemCard({ item, listId }: Readonly<ListItemCardProps>) {
       {mode === 'watch' && <WatchForm item={item} fetcher={fetcher} onCancel={close} />}
 
       {mode === 'view' && (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2 border-t pt-4 *:grow sm:*:grow-0 [&>form>button]:w-full">
           {item.watched ? (
             <fetcher.Form method="post">
               <input type="hidden" name="intent" value="unwatch" />

@@ -62,9 +62,9 @@ export function CreateByNameForm({
   const creating = navigation.state === 'submitting';
 
   return (
-    <Form method="post" className="flex max-w-2xl flex-col gap-2" noValidate>
+    <Form method="post" className="flex flex-col gap-2" noValidate>
       <Label htmlFor={inputId}>{label}</Label>
-      <p id={hintId} className="text-muted-foreground">
+      <p id={hintId} className="text-meta text-muted-foreground">
         {hint}
       </p>
       <div className="flex flex-wrap gap-3">
@@ -75,9 +75,9 @@ export function CreateByNameForm({
           required
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-          className="max-w-md"
+          className="min-w-0 flex-1 basis-56 sm:max-w-md"
         />
-        <Button type="submit" disabled={creating}>
+        <Button type="submit" className="grow sm:grow-0" disabled={creating}>
           {creating ? 'Creating…' : submitLabel}
         </Button>
       </div>

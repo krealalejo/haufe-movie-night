@@ -11,7 +11,7 @@ interface ProvidersProps {
   providers: WatchProvider[];
   link: string | null;
   region: string;
-  headingLevel?: 'h3' | 'h5';
+  headingLevel?: 'h3' | 'h4' | 'h5';
   movieTitle?: string;
 }
 
@@ -26,7 +26,9 @@ export function Providers({
   return (
     <div className="flex flex-col gap-4">
       {providers.length === 0 ? (
-        <p>Not available to stream, rent or buy in {region} right now.</p>
+        <p className="text-muted-foreground">
+          Not available to stream, rent or buy in {region} right now.
+        </p>
       ) : (
         KINDS.map(({ kind, label }) => {
           const group = providers.filter((provider) => provider.kind === kind);
@@ -40,14 +42,17 @@ export function Providers({
               aria-label={movieTitle ? `${label} for ${movieTitle}` : undefined}
               className="flex flex-col gap-2"
             >
-              <Heading id={`${idPrefix}-${kind}`} className="text-xl font-semibold">
+              <Heading
+                id={`${idPrefix}-${kind}`}
+                className="font-sans text-eyebrow text-primary-ink uppercase"
+              >
                 {label}
               </Heading>
-              <ul className="flex flex-wrap gap-3">
+              <ul className="flex flex-wrap gap-2">
                 {group.map((provider) => (
                   <li
                     key={provider.name}
-                    className="flex min-h-11 items-center gap-2 rounded-md border-2 px-3 py-1"
+                    className="flex min-h-11 items-center gap-2 rounded-pill border border-border bg-secondary py-1 pr-4 pl-2 font-medium text-secondary-foreground contrast:border-foreground [&:not(:has(img))]:pl-4"
                   >
                     {provider.logoUrl && (
                       <img
@@ -55,7 +60,7 @@ export function Providers({
                         alt=""
                         width={32}
                         height={32}
-                        className="size-8 rounded"
+                        className="size-8 rounded-full"
                       />
                     )}
                     {provider.name}
@@ -68,12 +73,17 @@ export function Providers({
       )}
       {link && (
         <p>
-          <a href={link} target="_blank" rel="noreferrer" className="font-medium underline">
+          <a
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-primary-ink underline"
+          >
             See every option on TMDB <span className="sr-only">(opens in a new tab)</span>
           </a>
         </p>
       )}
-      <p className="text-muted-foreground">
+      <p className="text-meta text-muted-foreground">
         Where to watch in {region} comes from JustWatch through TMDB. This product uses the TMDB API
         but is not endorsed or certified by TMDB.
       </p>

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router';
 import { Toaster } from '@/components/ui/sonner';
 import { APP_NAME } from '@/hooks/usePageTitle';
 import { useSession } from '@/session/store';
+import { MovieDialog } from './MovieDialog';
 import { LoadingState } from './states';
 
 export const NAV_ITEMS = [
@@ -13,6 +14,15 @@ export const NAV_ITEMS = [
   { to: '/groups', label: 'Groups' },
   { to: '/account', label: 'Account' },
 ] as const;
+
+/** On narrow screens the nav scrolls sideways; keep the current page's pill in view. */
+function useCurrentNavItemInView(navRef: RefObject<HTMLElement | null>, pathname: string) {
+  useEffect(() => {
+    navRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [navRef, pathname]);
+}
 
 function useFocusHeadingOnNavigation() {
   const location = useLocation();
@@ -31,6 +41,9 @@ export function AppShell() {
   const navigation = useNavigation();
   const loading = navigation.state === 'loading';
   useFocusHeadingOnNavigation();
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useCurrentNavItemInView(navRef, pathname);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -40,8 +53,8 @@ export function AppShell() {
       >
         Skip to main content
       </a>
-      <header className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+      <header className="sticky top-0 z-40 border-b bg-background">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <Link
             to="/"
             className="inline-flex min-h-11 items-center gap-2 font-heading text-[1.375rem] font-extrabold tracking-[-0.02em] no-underline"
@@ -59,8 +72,12 @@ export function AppShell() {
             {APP_NAME}
           </Link>
           {session && (
-            <nav aria-label="Main">
-              <ul className="flex flex-wrap gap-1">
+            <nav
+              ref={navRef}
+              aria-label="Main"
+              className="-mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:mx-0 md:w-auto md:overflow-visible md:px-0"
+            >
+              <ul className="flex gap-1 whitespace-nowrap md:flex-wrap">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.to}>
                     <NavLink
@@ -81,11 +98,12 @@ export function AppShell() {
         id="main"
         tabIndex={-1}
         aria-busy={loading || undefined}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 outline-none"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 outline-none sm:px-6 sm:py-8"
       >
         {loading && <LoadingState />}
         <Outlet />
       </main>
+      {session && <MovieDialog />}
       <Toaster position="bottom-center" />
     </div>
   );

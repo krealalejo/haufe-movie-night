@@ -1,6 +1,7 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject, type ShouldRevalidateFunction } from 'react-router';
 import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
+import { onlyMovieParamChanged } from '@/components/MovieLink';
 import { LoadingState } from '@/components/states';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { requireSession } from '@/session/guard';
@@ -12,7 +13,7 @@ import {
   registerAction,
 } from '@/session/AuthPage';
 
-export const routes: RouteObject[] = [
+const appRoutes: RouteObject[] = [
   {
     element: <AppShell />,
     HydrateFallback: () => <LoadingState />,
@@ -156,6 +157,26 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
+
+/**
+ * Opening or closing the movie dialog only changes the `movie` search params; the page under it
+ * keeps its data instead of reloading.
+ */
+function withMovieDialog(route: RouteObject): RouteObject {
+  const own = route.shouldRevalidate;
+  const shouldRevalidate: ShouldRevalidateFunction = (args) => {
+    if (!args.formMethod && onlyMovieParamChanged(args.currentUrl, args.nextUrl)) {
+      return false;
+    }
+    return own ? own(args) : args.defaultShouldRevalidate;
+  };
+  if (route.index) {
+    return { ...route, shouldRevalidate };
+  }
+  return { ...route, shouldRevalidate, children: route.children?.map(withMovieDialog) };
+}
+
+export const routes: RouteObject[] = appRoutes.map(withMovieDialog);
 
 export function createAppRouter() {
   return createBrowserRouter(routes);

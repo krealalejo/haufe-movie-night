@@ -9,11 +9,12 @@ import type { Group, ListSummary, Share } from '../../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
 import { MembersSection } from '@/components/MembersSection';
-import { PageHeading } from '@/components/PageHeading';
+import { PageHeader, SECTION_HEADING } from '@/components/layout';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { plural } from '@/lib/format';
 import { ShareCard } from './ShareCard';
 
 export const FEED_PAGE_SIZE = 30;
@@ -123,7 +124,7 @@ function Feed({ groupId, firstPage, lists }: Readonly<FeedProps>) {
 
   return (
     <section ref={sectionRef} aria-labelledby="feed-heading" className="flex flex-col gap-4">
-      <h2 id="feed-heading" tabIndex={-1} className="text-2xl font-semibold">
+      <h2 id="feed-heading" tabIndex={-1} className={SECTION_HEADING}>
         Shared movies
       </h2>
       <ul className="flex flex-col gap-4">
@@ -142,14 +143,16 @@ function Feed({ groupId, firstPage, lists }: Readonly<FeedProps>) {
         <Button
           type="button"
           variant="outline"
-          className="self-start"
+          className="w-full sm:w-auto sm:self-start"
           disabled={loading}
           onClick={() => void fetcher.load(feedUrl(groupId, oldest.sharedAt))}
         >
           {loading ? 'Loading…' : 'Load older'}
         </Button>
       ) : (
-        lastOlderSize !== null && <p>That is everything shared in this group.</p>
+        lastOlderSize !== null && (
+          <p className="text-muted-foreground">That is everything shared in this group.</p>
+        )
       )}
     </section>
   );
@@ -161,24 +164,35 @@ export function GroupPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <PageHeading>{group.name}</PageHeading>
-
-      {feed.length === 0 ? (
-        <EmptyState title="Nothing shared yet">
-          <p>
-            Mark a movie as watched in one of your lists, then use “Share to groups” to post it
-            here.
-          </p>
-        </EmptyState>
-      ) : (
-        <Feed key={group.id} groupId={group.id} firstPage={feed} lists={lists} />
-      )}
-
-      <MembersSection
-        members={group.members}
-        inviteUrl={groupInviteUrl(group.inviteCode)}
-        inviteHint="Anyone with this link can join the group and see what it shares."
+      <PageHeader
+        eyebrow="Group"
+        title={group.name}
+        meta={plural(group.members.length, 'member', 'members')}
       />
+
+      <div className="@container">
+        <div className="grid items-start gap-10 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+          <div className="min-w-0">
+            {feed.length === 0 ? (
+              <EmptyState title="Nothing shared yet">
+                <p>
+                  Mark a movie as watched in one of your lists, then use “Share to groups” to post
+                  it here.
+                </p>
+              </EmptyState>
+            ) : (
+              <Feed key={group.id} groupId={group.id} firstPage={feed} lists={lists} />
+            )}
+          </div>
+
+          <MembersSection
+            className="@5xl:sticky @5xl:top-6"
+            members={group.members}
+            inviteUrl={groupInviteUrl(group.inviteCode)}
+            inviteHint="Anyone with this link can join the group and see what it shares."
+          />
+        </div>
+      </div>
     </div>
   );
 }

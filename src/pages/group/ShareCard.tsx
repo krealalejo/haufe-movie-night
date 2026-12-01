@@ -11,7 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatDate, movieHref } from '@/lib/format';
+import { StarIcon } from 'lucide-react';
+import { Avatar, CARD } from '@/components/layout';
+import { MovieLink } from '@/components/MovieLink';
+import { Poster } from '@/components/Poster';
+import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { FeedItemResult } from './GroupPage';
 
 interface ShareCardProps {
@@ -29,7 +34,7 @@ function AddToMyList({ share, lists }: Readonly<ShareCardProps>) {
   if (lists.length === 0) {
     return (
       <p>
-        <Link to="/lists" className="font-medium underline">
+        <Link to="/lists" className="font-semibold text-primary-ink underline">
           Create a list
         </Link>{' '}
         to add movies from the feed.
@@ -44,10 +49,10 @@ function AddToMyList({ share, lists }: Readonly<ShareCardProps>) {
       <fetcher.Form method="post" className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="tmdbId" value={share.tmdbId} />
         <input type="hidden" name="title" value={share.title} />
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2 sm:flex-none">
           <Label htmlFor={triggerId}>My list</Label>
           <Select name="listId" items={items} value={listId} onValueChange={setListId}>
-            <SelectTrigger id={triggerId} className="min-h-11 min-w-56">
+            <SelectTrigger id={triggerId} className="min-h-11 w-full sm:w-auto sm:min-w-56">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -59,7 +64,7 @@ function AddToMyList({ share, lists }: Readonly<ShareCardProps>) {
             </SelectContent>
           </Select>
         </div>
-        <Button type="submit" variant="outline" disabled={adding}>
+        <Button type="submit" variant="outline" className="grow sm:grow-0" disabled={adding}>
           {adding ? 'Adding…' : 'Add to my list'}
           <span className="sr-only">: {share.title}</span>
         </Button>
@@ -80,35 +85,53 @@ function sharedLine(share: Share): string {
 
 export function ShareCard({ share, lists }: Readonly<ShareCardProps>) {
   return (
-    <article
-      data-share={share.id}
-      className="flex flex-col gap-4 rounded-lg border-2 bg-card p-4 text-card-foreground"
-    >
-      <div className="flex gap-4">
-        {share.posterUrl ? (
-          <img
-            src={share.posterUrl}
-            alt=""
-            width={92}
-            height={138}
-            loading="lazy"
-            className="h-auto w-24 shrink-0 self-start rounded-md"
-          />
-        ) : (
-          <div aria-hidden="true" className="h-36 w-24 shrink-0 rounded-md bg-muted" />
-        )}
-        <div className="flex min-w-0 flex-col gap-2">
-          <h3 className="text-xl leading-snug font-semibold">
-            <Link to={movieHref(share.tmdbId)} className="underline-offset-4 hover:underline">
+    <article data-share={share.id} className={cn(CARD, 'flex flex-col gap-4 p-4 sm:p-5')}>
+      <div className="flex items-center gap-3">
+        <Avatar name={share.sharedBy.name} className="size-8 text-base" />
+        <p className="text-meta text-muted-foreground">{sharedLine(share)}</p>
+      </div>
+      <div className="flex flex-wrap gap-4 sm:gap-5">
+        <Poster
+          title={share.title}
+          posterUrl={share.posterUrl}
+          width={92}
+          height={138}
+          className="w-20 shrink-0 self-start overflow-hidden rounded-sm sm:w-28 contrast:border"
+        />
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2">
+          <h3 className="text-h3 break-words">
+            <MovieLink
+              tmdbId={share.tmdbId}
+              className="no-underline underline-offset-4 hover:underline"
+            >
               {share.title}
-            </Link>
+            </MovieLink>
           </h3>
-          <p>{share.year === null ? 'Year unknown' : share.year}</p>
-          <p className="font-medium">{sharedLine(share)}</p>
-          {share.comment && <p className="max-w-prose italic">“{share.comment}”</p>}
+          <p className="text-meta text-muted-foreground">
+            {share.year === null ? 'Year unknown' : share.year}
+          </p>
+          {share.rating !== null && <Stars rating={share.rating} />}
+          {share.comment && (
+            <p className="max-w-prose border-l-3 border-primary pl-3 italic">“{share.comment}”</p>
+          )}
         </div>
       </div>
-      <AddToMyList share={share} lists={lists} />
+      <div className="border-t pt-4">
+        <AddToMyList share={share} lists={lists} />
+      </div>
     </article>
+  );
+}
+
+function Stars({ rating }: Readonly<{ rating: number }>) {
+  return (
+    <p aria-hidden="true" className="flex gap-0.5 text-primary">
+      {[1, 2, 3, 4, 5].map((value) => (
+        <StarIcon
+          key={value}
+          className={cn('size-5', value <= rating ? 'fill-current' : 'text-input')}
+        />
+      ))}
+    </p>
   );
 }

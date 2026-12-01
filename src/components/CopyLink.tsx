@@ -27,7 +27,7 @@ export function CopyLink({ url, label, hint }: Readonly<CopyLinkProps>) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={inputId}>{label}</Label>
-      <p id={hintId} className="text-muted-foreground">
+      <p id={hintId} className="text-meta text-muted-foreground">
         {hint}
       </p>
       <div className="flex flex-wrap gap-3">
@@ -37,9 +37,14 @@ export function CopyLink({ url, label, hint }: Readonly<CopyLinkProps>) {
           readOnly
           aria-describedby={hintId}
           onFocus={(event) => event.target.select()}
-          className="max-w-xl"
+          className="min-w-0 flex-1 basis-56 font-mono text-[0.9375rem]"
         />
-        <Button type="button" variant="outline" onClick={() => void copy()}>
+        <Button
+          type="button"
+          variant="outline"
+          className="grow sm:grow-0"
+          onClick={() => void copy()}
+        >
           <CopyIcon aria-hidden="true" />
           Copy link
         </Button>
