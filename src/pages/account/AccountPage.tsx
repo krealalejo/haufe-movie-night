@@ -33,10 +33,10 @@ export async function accountAction({
 }: ActionFunctionArgs): Promise<AccountActionData | Response> {
   const form = await request.formData();
   const intent = form.get('intent');
-  if (intent === 'forget') {
+  if (intent === 'logout') {
     sessionStore.clear();
-    announce('This browser no longer remembers you.');
-    return redirect('/welcome');
+    announce('You are logged out.');
+    return redirect('/login');
   }
   if (intent === 'delete') {
     try {
@@ -49,7 +49,7 @@ export async function accountAction({
     }
     sessionStore.clear();
     announce('Your account was deleted.');
-    return redirect('/welcome');
+    return redirect('/login');
   }
   throw new Response('Unknown action', { status: 400 });
 }
@@ -67,7 +67,7 @@ export function AccountPage() {
       <PageHeading>Account</PageHeading>
       <section aria-labelledby="name-heading" className="flex flex-col gap-2">
         <h2 id="name-heading" className="text-2xl font-semibold">
-          Your name
+          Your username
         </h2>
         <p className="text-xl">{session?.member.name}</p>
         <p className="text-muted-foreground">
@@ -75,18 +75,18 @@ export function AccountPage() {
         </p>
       </section>
 
-      <section aria-labelledby="forget-heading" className="flex flex-col gap-3">
-        <h2 id="forget-heading" className="text-2xl font-semibold">
-          Forget me on this browser
+      <section aria-labelledby="logout-heading" className="flex flex-col gap-3">
+        <h2 id="logout-heading" className="text-2xl font-semibold">
+          Log out
         </h2>
         <p>
-          This browser stops remembering you. Your lists and groups stay, but without a password
-          there is no way to get back into this account afterwards.
+          This browser stops remembering you. Your lists and groups stay; log in again with your
+          username and password.
         </p>
         <Form method="post">
-          <input type="hidden" name="intent" value="forget" />
+          <input type="hidden" name="intent" value="logout" />
           <Button type="submit" variant="outline">
-            Forget me on this browser
+            Log out
           </Button>
         </Form>
       </section>

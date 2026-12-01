@@ -1,5 +1,5 @@
 import { TEST_SESSION } from '@/test/session';
-import { requireSession, safeNext, welcomeUrl } from './guard';
+import { authUrl, requireSession, safeNext } from './guard';
 import { sessionStore } from './store';
 
 const args = (url: string) =>
@@ -14,21 +14,23 @@ describe('safeNext', () => {
     ['https://evil.test', '/'],
     ['//evil.test', '/'],
     ['/\\evil.test', '/'],
-    ['/welcome?next=/x', '/'],
+    ['/login?next=/x', '/'],
+    ['/register?next=/x', '/'],
   ])('maps %s to %s', (input, expected) => {
     expect(safeNext(input)).toBe(expected);
   });
 });
 
-describe('welcomeUrl', () => {
+describe('authUrl', () => {
   it('keeps the destination unless it is the start page', () => {
-    expect(welcomeUrl('/join/list/abc')).toBe('/welcome?next=%2Fjoin%2Flist%2Fabc');
-    expect(welcomeUrl('/')).toBe('/welcome');
+    expect(authUrl('/login', '/join/list/abc')).toBe('/login?next=%2Fjoin%2Flist%2Fabc');
+    expect(authUrl('/register', '/')).toBe('/register');
+    expect(authUrl('/login', null)).toBe('/login');
   });
 });
 
 describe('requireSession', () => {
-  it('redirects to the welcome screen with the destination', () => {
+  it('redirects to the login screen with the destination', () => {
     let thrown: unknown;
     try {
       requireSession(args('http://localhost/account?tab=1'));
@@ -36,7 +38,7 @@ describe('requireSession', () => {
       thrown = error;
     }
     expect(thrown).toBeInstanceOf(Response);
-    expect((thrown as Response).headers.get('Location')).toBe('/welcome?next=%2Faccount%3Ftab%3D1');
+    expect((thrown as Response).headers.get('Location')).toBe('/login?next=%2Faccount%3Ftab%3D1');
   });
 
   it('lets members through', () => {
