@@ -7,22 +7,23 @@ export function safeNext(value: string | null | undefined): string {
     !value.startsWith('/') ||
     value.startsWith('//') ||
     value.includes('\\') ||
-    value.startsWith('/welcome')
+    value.startsWith('/login') ||
+    value.startsWith('/register')
   ) {
     return '/';
   }
   return value;
 }
 
-export function welcomeUrl(next: string): string {
+export function authUrl(page: '/login' | '/register', next: string | null): string {
   const target = safeNext(next);
-  return target === '/' ? '/welcome' : `/welcome?next=${encodeURIComponent(target)}`;
+  return target === '/' ? page : `${page}?next=${encodeURIComponent(target)}`;
 }
 
 export function requireSession({ request }: LoaderFunctionArgs) {
   if (!sessionStore.get()) {
     const url = new URL(request.url);
-    throw redirect(welcomeUrl(url.pathname + url.search));
+    throw redirect(authUrl('/login', url.pathname + url.search));
   }
   return null;
 }
