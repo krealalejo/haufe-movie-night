@@ -26,6 +26,13 @@ export const routes: RouteObject[] = [
               {
                 index: true,
                 lazy: async () => {
+                  const page = await import('@/pages/catalog/CatalogPage');
+                  return { Component: page.CatalogPage, loader: page.catalogLoader };
+                },
+              },
+              {
+                path: 'lists',
+                lazy: async () => {
                   const page = await import('@/pages/lists/ListsPage');
                   return {
                     Component: page.ListsPage,

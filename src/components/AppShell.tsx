@@ -7,7 +7,8 @@ import { DisplaySettingsMenu } from '@/settings/DisplaySettingsMenu';
 import { LoadingState } from './states';
 
 export const NAV_ITEMS = [
-  { to: '/', label: 'Lists' },
+  { to: '/', label: 'Browse' },
+  { to: '/lists', label: 'Lists' },
   { to: '/tonight', label: 'Tonight' },
   { to: '/search', label: 'Search' },
   { to: '/groups', label: 'Groups' },

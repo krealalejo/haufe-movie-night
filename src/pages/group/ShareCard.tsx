@@ -29,7 +29,7 @@ function AddToMyList({ share, lists }: Readonly<ShareCardProps>) {
   if (lists.length === 0) {
     return (
       <p>
-        <Link to="/" className="font-medium underline">
+        <Link to="/lists" className="font-medium underline">
           Create a list
         </Link>{' '}
         to add movies from the feed.

@@ -190,7 +190,7 @@ describe('GroupPage', () => {
     renderApp('/groups/group-1');
 
     const card = within(await screen.findByRole('article'));
-    expect(card.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/');
+    expect(card.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/lists');
     expect(card.queryByRole('button', { name: /Add to my list/ })).not.toBeInTheDocument();
   });
 

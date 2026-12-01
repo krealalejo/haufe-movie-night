@@ -1,4 +1,5 @@
 import type {
+  CatalogRow,
   Group,
   GroupSummary,
   InvitePreview,
@@ -51,6 +52,7 @@ export const api = {
   getMovie: (tmdbId: number, signal?: Signal) =>
     request<MovieDetail>(`/movies/${tmdbId}`, { signal }),
 
+  getCatalog: (signal?: Signal) => request<CatalogRow[]>('/catalog', { signal }),
   getLists: (signal?: Signal) => request<ListSummary[]>('/lists', { signal }),
   createList: (name: string) => request<WatchList>('/lists', { method: 'POST', body: { name } }),
   getList: (listId: string, signal?: Signal) =>

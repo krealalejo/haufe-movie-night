@@ -285,7 +285,7 @@ export function TonightPage() {
         <PageHeading>What to watch tonight</PageHeading>
         <EmptyState title="No lists yet">
           <p>
-            <Link to="/" className="font-medium underline">
+            <Link to="/lists" className="font-medium underline">
               Create a list
             </Link>{' '}
             and add a few movies, then come back to pick one for tonight.

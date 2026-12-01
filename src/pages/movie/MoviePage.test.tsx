@@ -131,7 +131,7 @@ describe('MoviePage', () => {
     renderApp('/movies/348');
 
     expect(await screen.findByText(/You don’t have any lists yet/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/lists');
     expect(screen.queryByRole('button', { name: 'Add to list' })).not.toBeInTheDocument();
   });
 

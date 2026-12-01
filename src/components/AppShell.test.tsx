@@ -18,12 +18,18 @@ describe('AppShell', () => {
     await waitFor(() => expect(document.title).toBe('Account · Movie Night'));
   });
 
-  it('starts on my lists', async () => {
-    mockApi({ 'GET /api/lists': { body: LISTS } });
-    renderApp('/');
+  it('starts on the catalogue and keeps Lists for the lists pages', async () => {
+    mockApi({ 'GET /api/catalog': { body: [] }, 'GET /api/lists': { body: LISTS } });
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { level: 1, name: 'Browse movies' });
+    expect(screen.getByRole('link', { name: 'Browse' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Lists' })).not.toHaveAttribute('aria-current');
+
+    await user.click(screen.getByRole('link', { name: 'Lists' }));
+
     await screen.findByRole('heading', { level: 1, name: 'My lists' });
     expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Search' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current');
   });
 
   it('moves focus to the page heading after navigation', async () => {

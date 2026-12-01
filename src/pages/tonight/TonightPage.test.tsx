@@ -243,7 +243,7 @@ describe('TonightPage', () => {
     const { container } = renderApp('/tonight');
 
     expect(await screen.findByRole('heading', { name: 'No lists yet' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Create a list' })).toHaveAttribute('href', '/lists');
     await expectNoAxeViolations(container);
   });
 });
