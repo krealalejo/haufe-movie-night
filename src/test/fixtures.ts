@@ -1,9 +1,12 @@
 import type {
+  Group,
+  GroupSummary,
   ListItem,
   ListSummary,
   Member,
   MovieDetail,
   MovieSummary,
+  Share,
   WatchList,
 } from '../../shared/types';
 import { TEST_SESSION } from './session';
@@ -84,4 +87,45 @@ export function fullList(): WatchList {
     members: [TEST_SESSION.member, SAM],
     items: [listItem(), HEAT],
   };
+}
+
+export const GROUPS: GroupSummary[] = [
+  { id: 'group-1', name: 'Office film club', memberCount: 3 },
+  { id: 'group-2', name: 'Family', memberCount: 1 },
+];
+
+export function group(id = 'group-1', name = 'Office film club'): Group {
+  return { id, name, inviteCode: 'mnopqrstuvwx', members: [TEST_SESSION.member, SAM] };
+}
+
+export function share(overrides: Partial<Share> = {}): Share {
+  return {
+    id: 'share-1',
+    groupId: 'group-1',
+    tmdbId: ALIEN.tmdbId,
+    title: ALIEN.title,
+    year: ALIEN.year,
+    posterUrl: ALIEN.posterUrl,
+    comment: 'Still terrifying',
+    rating: 5,
+    sharedBy: SAM,
+    sharedAt: '2026-11-29T21:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function feedPage(count: number, start = 0): Share[] {
+  return Array.from({ length: count }, (_, index) => {
+    const position = start + index;
+    return share({
+      id: `share-${position}`,
+      tmdbId: 1000 + position,
+      title: `Movie ${position}`,
+      year: null,
+      posterUrl: null,
+      comment: '',
+      rating: null,
+      sharedAt: new Date(Date.UTC(2026, 10, 30) - position * 60_000).toISOString(),
+    });
+  });
 }

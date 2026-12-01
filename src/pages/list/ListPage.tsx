@@ -9,22 +9,36 @@ import { PlusIcon, PopcornIcon } from 'lucide-react';
 import type { ListItem, WatchList } from '../../../shared/types';
 import { ApiError } from '@/api/client';
 import { api } from '@/api/endpoints';
-import { CopyLink } from '@/components/CopyLink';
+import { MembersSection } from '@/components/MembersSection';
 import { PageHeading } from '@/components/PageHeading';
 import { parseRating } from '@/components/StarRating';
 import { EmptyState } from '@/components/states';
 import { buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { plural } from '@/lib/format';
 import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
-import { useSession } from '@/session/store';
 import { ListItemCard } from './ListItemCard';
 
 export type ListItemResult = { done: string } | { error: string };
 
 export function listLoader({ params, request }: LoaderFunctionArgs): Promise<WatchList> {
   return api.getList(params.id ?? '', request.signal);
+}
+
+async function shareToGroups(form: FormData, tmdbId: number, title: string): Promise<string> {
+  const groupIds = form.getAll('groupIds').filter((id): id is string => typeof id === 'string');
+  if (groupIds.length === 0) {
+    throw new ApiError(400, 'Pick at least one group.');
+  }
+  await api.shareMovie({
+    tmdbId,
+    groupIds,
+    comment: String(form.get('comment') ?? '').trim(),
+    rating: parseRating(form.get('rating')),
+  });
+  return `Shared ${title} with ${plural(groupIds.length, 'group', 'groups')}`;
 }
 
 async function runIntent(listId: string, form: FormData): Promise<string> {
@@ -47,6 +61,8 @@ async function runIntent(listId: string, form: FormData): Promise<string> {
     case 'unwatch':
       await api.unmarkWatched(listId, tmdbId);
       return `${title} moved back to watch`;
+    case 'share':
+      return shareToGroups(form, tmdbId, title);
     case 'remove':
       await api.removeListItem(listId, tmdbId);
       return `${title} removed from the list`;
@@ -142,7 +158,6 @@ function ItemSection({ id, title, items, listId, empty }: Readonly<ItemSectionPr
 
 export function ListPage() {
   const list = useLoaderData<WatchList>();
-  const session = useSession();
   const [searchParams] = useSearchParams();
   usePageTitle(list.name);
 
@@ -202,24 +217,11 @@ export function ListPage() {
         </>
       )}
 
-      <section aria-labelledby="members-heading" className="flex flex-col gap-3">
-        <h2 id="members-heading" className="text-2xl font-semibold">
-          Members
-        </h2>
-        <ul className="flex flex-col gap-1">
-          {list.members.map((member) => (
-            <li key={member.id}>
-              {member.name}
-              {member.id === session?.member.id && ' (you)'}
-            </li>
-          ))}
-        </ul>
-        <CopyLink
-          url={inviteUrl(list.inviteCode)}
-          label="Invite link"
-          hint="Anyone with this link can join the list and add movies."
-        />
-      </section>
+      <MembersSection
+        members={list.members}
+        inviteUrl={inviteUrl(list.inviteCode)}
+        inviteHint="Anyone with this link can join the list and add movies."
+      />
     </div>
   );
 }

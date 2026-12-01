@@ -1,4 +1,4 @@
-import { formatDate, formatRuntime, movieHref } from './format';
+import { plural, formatDate, formatRuntime, movieHref } from './format';
 
 describe('formatRuntime', () => {
   it.each([
@@ -23,5 +23,13 @@ describe('movieHref', () => {
 describe('formatDate', () => {
   it('writes the day, month name and year', () => {
     expect(formatDate('2026-11-28T12:00:00.000Z')).toBe('28 November 2026');
+  });
+});
+
+describe('plural', () => {
+  it('uses the singular only for one', () => {
+    expect(plural(1, 'member', 'members')).toBe('1 member');
+    expect(plural(0, 'member', 'members')).toBe('0 members');
+    expect(plural(3, 'member', 'members')).toBe('3 members');
   });
 });
