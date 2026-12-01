@@ -36,7 +36,7 @@ of their own lists from the feed.
 - [ ] **Display settings**, kept per browser: text size 100 / 125 / 150 / 175 / 200%; theme
       light / dark / high contrast, defaulting to the OS preference; respects
       `prefers-reduced-motion`.
-- [ ] **App shell**: skip link, header with the app name, main navigation (Lists, Tonight, Search,
+- [ ] **App shell**: skip link, header with the app name, main navigation (Browse, Lists, Tonight, Search,
       Groups, Account) with the current page marked, a display settings control, a `main`
       landmark, page titles that update on every route, and focus moved to the page heading
       after navigation.
@@ -46,7 +46,10 @@ of their own lists from the feed.
       action on errors.
 
 ### Screens
-- [ ] **Lists** (`/`): my lists with pending and watched counts; create a list.
+- [ ] **Browse** (`/`): popular movies by genre from `GET /api/catalog`; a "Genres" jump
+      navigation to each row's heading; each row scrolls sideways with Previous / Next buttons
+      and wraps into a grid on narrow screens and at text sizes of 150% and above.
+- [ ] **Lists** (`/lists`): my lists with pending and watched counts; create a list.
 - [ ] **List** (`/lists/:id`): members; copy the invite link; filter by mood tag; pending movies
       and a separate watched section; per movie: edit tags and note, mark watched with a 1–5
       rating (or undo), remove, and share to groups (once watched); "Add a movie" opens
@@ -195,6 +198,7 @@ Vercel deployment or reverting the merge commit.
 3. `feat/watchlists-ui`: Lists, List page, item actions, Join list.
 4. `feat/tonight-picker-ui`: Tonight page.
 5. `feat/groups-and-sharing-ui`: Groups, Group feed, Share dialog, Join group, add from feed.
+6. `feat/catalogue-landing`: Browse page at `/`, Lists moved to `/lists`.
 
 ---
 
@@ -210,3 +214,5 @@ Vercel deployment or reverting the merge commit.
 - `2026-12-01` — Owner added route-level code splitting after the five blocks merged (initial
   JS 650 kB / 205 kB gzip). The display settings menu stays in the first load on purpose: it
   is the control a low-vision user needs first.
+- `2026-12-01` — Owner made a Netflix-style catalogue of popular movies by genre the landing
+  page, in its own branch; Lists moved to `/lists`.

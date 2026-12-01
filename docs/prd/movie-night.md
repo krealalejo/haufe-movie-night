@@ -35,6 +35,10 @@ using only the keyboard.
       added it and why.
 - [ ] **Collaborative lists**: share a list through an invite link; anyone with the link and a
       display name can add, tag and remove movies. Replaces the chat with the friend.
+- [ ] **Catalogue**: the landing page after login shows popular TMDB movies grouped by genre
+      (one row per genre, about 20 movies each, Netflix-style), served by `GET /api/catalog`.
+      Genres that fail or come back empty are left out; the response is cached by the browser
+      for an hour.
 - [ ] **"Tonight" picker**: choose a list, a mood tag and a max runtime; get up to 3 ranked
       suggestions (by rating, then oldest added) plus a "surprise me" random pick.
 - [ ] **Watched + rating**: mark a movie watched with a 1–5 personal rating; it leaves the
