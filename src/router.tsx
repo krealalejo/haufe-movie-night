@@ -2,17 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
 import { LoadingState } from '@/components/states';
-import { AccountPage, accountAction } from '@/pages/account/AccountPage';
-import { GroupPage, groupAction, groupFeedLoader, groupLoader } from '@/pages/group/GroupPage';
-import { GroupsPage, groupsAction, groupsLoader } from '@/pages/groups/GroupsPage';
-import { JoinGroupPage, joinGroupAction, joinGroupLoader } from '@/pages/join/JoinGroupPage';
-import { JoinListPage, joinListAction, joinListLoader } from '@/pages/join/JoinListPage';
-import { ListPage, listAction, listLoader } from '@/pages/list/ListPage';
-import { ListsPage, listsAction, listsLoader } from '@/pages/lists/ListsPage';
-import { MoviePage, movieAction, movieLoader } from '@/pages/movie/MoviePage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
-import { SearchPage, searchLoader } from '@/pages/search/SearchPage';
-import { TonightPage, tonightLoader } from '@/pages/tonight/TonightPage';
 import { requireSession } from '@/session/guard';
 import { WelcomePage, welcomeAction, welcomeLoader } from '@/session/WelcomePage';
 
@@ -33,46 +23,112 @@ export const routes: RouteObject[] = [
           {
             loader: requireSession,
             children: [
-              { index: true, element: <ListsPage />, loader: listsLoader, action: listsAction },
-              { path: 'lists/:id', element: <ListPage />, loader: listLoader, action: listAction },
+              {
+                index: true,
+                lazy: async () => {
+                  const page = await import('@/pages/lists/ListsPage');
+                  return {
+                    Component: page.ListsPage,
+                    loader: page.listsLoader,
+                    action: page.listsAction,
+                  };
+                },
+              },
+              {
+                path: 'lists/:id',
+                lazy: async () => {
+                  const page = await import('@/pages/list/ListPage');
+                  return {
+                    Component: page.ListPage,
+                    loader: page.listLoader,
+                    action: page.listAction,
+                  };
+                },
+              },
               {
                 path: 'join/list/:code',
-                element: <JoinListPage />,
-                loader: joinListLoader,
-                action: joinListAction,
+                lazy: async () => {
+                  const page = await import('@/pages/join/JoinListPage');
+                  return {
+                    Component: page.JoinListPage,
+                    loader: page.joinListLoader,
+                    action: page.joinListAction,
+                  };
+                },
               },
-              { path: 'tonight', element: <TonightPage />, loader: tonightLoader },
-              { path: 'search', element: <SearchPage />, loader: searchLoader },
+              {
+                path: 'tonight',
+                lazy: async () => {
+                  const page = await import('@/pages/tonight/TonightPage');
+                  return { Component: page.TonightPage, loader: page.tonightLoader };
+                },
+              },
+              {
+                path: 'search',
+                lazy: async () => {
+                  const page = await import('@/pages/search/SearchPage');
+                  return { Component: page.SearchPage, loader: page.searchLoader };
+                },
+              },
               {
                 path: 'movies/:tmdbId',
-                element: <MoviePage />,
-                loader: movieLoader,
-                action: movieAction,
+                lazy: async () => {
+                  const page = await import('@/pages/movie/MoviePage');
+                  return {
+                    Component: page.MoviePage,
+                    loader: page.movieLoader,
+                    action: page.movieAction,
+                  };
+                },
               },
               {
                 path: 'groups',
-                element: <GroupsPage />,
-                loader: groupsLoader,
-                action: groupsAction,
+                lazy: async () => {
+                  const page = await import('@/pages/groups/GroupsPage');
+                  return {
+                    Component: page.GroupsPage,
+                    loader: page.groupsLoader,
+                    action: page.groupsAction,
+                  };
+                },
               },
               {
                 path: 'groups/:id',
-                element: <GroupPage />,
-                loader: groupLoader,
-                action: groupAction,
+                lazy: async () => {
+                  const page = await import('@/pages/group/GroupPage');
+                  return {
+                    Component: page.GroupPage,
+                    loader: page.groupLoader,
+                    action: page.groupAction,
+                  };
+                },
               },
               {
                 path: 'groups/:id/feed',
-                loader: groupFeedLoader,
                 shouldRevalidate: () => false,
+                lazy: async () => {
+                  const page = await import('@/pages/group/GroupPage');
+                  return { loader: page.groupFeedLoader };
+                },
               },
               {
                 path: 'join/group/:code',
-                element: <JoinGroupPage />,
-                loader: joinGroupLoader,
-                action: joinGroupAction,
+                lazy: async () => {
+                  const page = await import('@/pages/join/JoinGroupPage');
+                  return {
+                    Component: page.JoinGroupPage,
+                    loader: page.joinGroupLoader,
+                    action: page.joinGroupAction,
+                  };
+                },
               },
-              { path: 'account', element: <AccountPage />, action: accountAction },
+              {
+                path: 'account',
+                lazy: async () => {
+                  const page = await import('@/pages/account/AccountPage');
+                  return { Component: page.AccountPage, action: page.accountAction };
+                },
+              },
             ],
           },
           { path: '*', element: <NotFoundPage /> },
