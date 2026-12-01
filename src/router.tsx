@@ -3,6 +3,7 @@ import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
 import { LoadingState } from '@/components/states';
 import { AccountPage, accountAction } from '@/pages/account/AccountPage';
+import { JoinListPage, joinListAction, joinListLoader } from '@/pages/join/JoinListPage';
 import { ListPage, listAction, listLoader } from '@/pages/list/ListPage';
 import { ListsPage, listsAction, listsLoader } from '@/pages/lists/ListsPage';
 import { MoviePage, movieAction, movieLoader } from '@/pages/movie/MoviePage';
@@ -30,6 +31,12 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <ListsPage />, loader: listsLoader, action: listsAction },
               { path: 'lists/:id', element: <ListPage />, loader: listLoader, action: listAction },
+              {
+                path: 'join/list/:code',
+                element: <JoinListPage />,
+                loader: joinListLoader,
+                action: joinListAction,
+              },
               { path: 'search', element: <SearchPage />, loader: searchLoader },
               {
                 path: 'movies/:tmdbId',
