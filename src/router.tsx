@@ -3,7 +3,9 @@ import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
 import { LoadingState } from '@/components/states';
 import { AccountPage, accountAction } from '@/pages/account/AccountPage';
+import { MoviePage, movieAction, movieLoader } from '@/pages/movie/MoviePage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
+import { SearchPage, searchLoader } from '@/pages/search/SearchPage';
 import { requireSession } from '@/session/guard';
 import { WelcomePage, welcomeAction, welcomeLoader } from '@/session/WelcomePage';
 
@@ -24,7 +26,14 @@ export const routes: RouteObject[] = [
           {
             loader: requireSession,
             children: [
-              { index: true, loader: () => redirect('/account') },
+              { index: true, loader: () => redirect('/search') },
+              { path: 'search', element: <SearchPage />, loader: searchLoader },
+              {
+                path: 'movies/:tmdbId',
+                element: <MoviePage />,
+                loader: movieLoader,
+                action: movieAction,
+              },
               { path: 'account', element: <AccountPage />, action: accountAction },
             ],
           },

@@ -13,13 +13,13 @@ describe('AppShell', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
     expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page');
-    expect(document.title).toBe('Account · Movie Night');
+    await waitFor(() => expect(document.title).toBe('Account · Movie Night'));
   });
 
-  it('sends the start page to the account page for now', async () => {
+  it('sends the start page to search for now', async () => {
     const { router } = renderApp('/');
-    await screen.findByRole('heading', { level: 1, name: 'Account' });
-    expect(router.state.location.pathname).toBe('/account');
+    await screen.findByRole('heading', { level: 1, name: 'Search movies' });
+    expect(router.state.location.pathname).toBe('/search');
   });
 
   it('moves focus to the page heading after navigation', async () => {

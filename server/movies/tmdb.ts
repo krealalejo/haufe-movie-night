@@ -73,7 +73,7 @@ function toProviders(region: TmdbRegionProviders | undefined): WatchProvider[] {
   ];
   return groups.flatMap(([kind, providers]) =>
     (providers ?? []).map((provider) => ({
-      name: provider.provider_name,
+      name: provider.provider_name.trim(),
       logoUrl: imageUrl(provider.logo_path, 'w92'),
       kind,
     })),

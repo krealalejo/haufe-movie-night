@@ -1,0 +1,71 @@
+import type { ProviderKind, WatchProvider } from '../../shared/types';
+
+const KINDS: { kind: ProviderKind; label: string }[] = [
+  { kind: 'stream', label: 'Stream' },
+  { kind: 'rent', label: 'Rent' },
+  { kind: 'buy', label: 'Buy' },
+];
+
+interface ProvidersProps {
+  providers: WatchProvider[];
+  link: string | null;
+  region: string;
+}
+
+export function Providers({ providers, link, region }: Readonly<ProvidersProps>) {
+  return (
+    <div className="flex flex-col gap-4">
+      {providers.length === 0 ? (
+        <p>Not available to stream, rent or buy in {region} right now.</p>
+      ) : (
+        KINDS.map(({ kind, label }) => {
+          const group = providers.filter((provider) => provider.kind === kind);
+          if (group.length === 0) {
+            return null;
+          }
+          return (
+            <section
+              key={kind}
+              aria-labelledby={`providers-${kind}`}
+              className="flex flex-col gap-2"
+            >
+              <h3 id={`providers-${kind}`} className="text-xl font-semibold">
+                {label}
+              </h3>
+              <ul className="flex flex-wrap gap-3">
+                {group.map((provider) => (
+                  <li
+                    key={provider.name}
+                    className="flex min-h-11 items-center gap-2 rounded-md border-2 px-3 py-1"
+                  >
+                    {provider.logoUrl && (
+                      <img
+                        src={provider.logoUrl}
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="size-8 rounded"
+                      />
+                    )}
+                    {provider.name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+      {link && (
+        <p>
+          <a href={link} target="_blank" rel="noreferrer" className="font-medium underline">
+            See every option on TMDB <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </p>
+      )}
+      <p className="text-muted-foreground">
+        Where to watch in {region} comes from JustWatch through TMDB. This product uses the TMDB API
+        but is not endorsed or certified by TMDB.
+      </p>
+    </div>
+  );
+}
