@@ -31,6 +31,10 @@ describe('ListPage', () => {
       'href',
       '/search?list=list-1',
     );
+    expect(screen.getByRole('link', { name: 'Pick for tonight' })).toHaveAttribute(
+      'href',
+      '/tonight?list=list-1',
+    );
 
     const pending = screen.getByRole('region', { name: 'To watch (1 movie)' });
     expect(within(pending).getByRole('link', { name: 'Alien' })).toHaveAttribute(
@@ -62,6 +66,14 @@ describe('ListPage', () => {
     expect(await screen.findByRole('heading', { name: 'No movies yet' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Filter by mood' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('offers a pick for tonight only while movies are left to watch', async () => {
+    mockList({}, { ...fullList(), items: [HEAT] });
+    renderApp('/lists/list-1');
+
+    expect(await screen.findByRole('link', { name: 'Add a movie' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pick for tonight' })).not.toBeInTheDocument();
   });
 
   it('filters movies by mood tag', async () => {
