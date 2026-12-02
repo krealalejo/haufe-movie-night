@@ -56,6 +56,30 @@ Playwright starts the Vite dev server on `http://localhost:5173`, or reuses one 
 
 ---
 
+## Decisions & trade-offs
+
+**What came first.** The brief describes a person, not a feature list, so I started from their problems: movie nights lost to scrolling and re-checking reviews, a list scattered across notes, chats and tabs, friend groups with different tastes, and poor eyesight. The core is the "Tonight" picker (mood + runtime, three ranked picks and a surprise), ratings from TMDB, IMDb, Rotten Tomatoes and Metacritic plus streaming availability on one page, shared lists, and groups with their own feed. Accessibility is treated as a requirement, not polish: 20px base font, text size up to 200%, a high-contrast theme, full keyboard navigation and axe checks in the tests.
+
+**Architecture.**
+
+- **Vite SPA + Express API in one Vercel project** instead of Next.js: the API stays explicit and portable off Vercel, and one deploy serves both.
+- **MongoDB**: a list is one document with its items and members embedded, which matches how each screen reads it. Group shares live in their own collection so a feed can grow without bloating the group.
+- **TMDB and OMDb are proxied by the API**, so keys never reach the browser. OMDb is optional and the app still works without it.
+- **Username and password** (scrypt from `node:crypto`) with an opaque token and one active session per member. That's simpler than OAuth and enough for friends sharing lists.
+- **Picker ranking is deterministic** (rating, then oldest added) so suggestions are predictable. Randomness lives only in "surprise me".
+
+**Left out on purpose.** OAuth, password reset, real-time feed updates, recommendation engines, TV series, i18n and offline support. Each is a reasonable next step but not what the brief asks for.
+
+**Time.** About 10 hours over three days, above the 4–8 hour estimate. The core was in place early. The extra time went to password login with rate limits, the catalogue landing page, account deletion, tests and CI with a SonarCloud quality gate.
+
+**Known gaps.** Running locally needs a MongoDB instance and a TMDB token, as there is no Docker Compose setup yet. The deployed app is the quickest way to try it.
+
+### How I used AI
+
+I built this with an AI coding agent (Claude Code), working the way I do day to day: I write and approve a PRD per feature, the agent works on one branch per block, and I review and merge every pull request. The PRDs in [`docs/prd/`](docs/prd/) show the scope I set for each feature and what I kept out. [`docs/sessions/`](docs/sessions/) holds the handoff notes the agent writes when a session's context fills up. Together they show how I plan, scope and review AI-assisted work.
+
+---
+
 ## Pages
 
 | Path | Description | Access |
