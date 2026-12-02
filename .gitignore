@@ -6,3 +6,6 @@ coverage
 *.log
 .DS_Store
 TODO
+test-results
+playwright-report
+blob-report
