@@ -98,7 +98,7 @@ requirements.
 - The SonarQube MCP connector answers "Not authorized"; read PR results from the public API
   `https://sonarcloud.io/api/qualitygates/project_status?projectKey=krealalejo_haufe-movie-night&pullRequest=<n>`
   and `/api/issues/search?componentKeys=...&pullRequest=<n>&resolved=false`.
-- `pnpm dev` writes to the database in `.env.local` (possibly Atlas): do not create test data
+- `pnpm dev` writes to the database in `.env` (possibly Atlas): do not create test data
   without asking.
 
 ## Open questions

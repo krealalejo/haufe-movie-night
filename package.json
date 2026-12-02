@@ -9,7 +9,7 @@
   "packageManager": "pnpm@12.16.1",
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"pnpm:dev:api\" \"pnpm:dev:web\"",
-    "dev:api": "tsx watch --env-file-if-exists=.env.local server/dev.ts",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/dev.ts",
     "dev:web": "vite",
     "build": "pnpm typecheck && vite build",
     "preview": "vite preview",
