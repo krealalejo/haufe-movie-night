@@ -1,8 +1,10 @@
 # haufe-movie-night
 
-Movie Night is one place to collect, share and decide on movies, built for a large desktop screen and low vision. Members search TMDB, keep several watchlists with mood tags and notes, invite friends to a list through a link, ask the "Tonight" picker for up to three suggestions filtered by mood and runtime, mark movies watched with a personal rating and share them to friend groups that each have their own feed. Movie detail pages show TMDB, IMDb, Rotten Tomatoes and Metacritic ratings plus where to stream in a configurable region.
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=krealalejo_haufe-movie-night&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=krealalejo_haufe-movie-night) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=krealalejo_haufe-movie-night&metric=coverage)](https://sonarcloud.io/summary/new_code?id=krealalejo_haufe-movie-night)
 
-**Stack:** React **19**, React Router **8**, Vite **8**, Tailwind CSS **4**, Express **5**, MongoDB driver **7**, Zod **4**, TypeScript **6**, deployed as a Vercel SPA plus a single serverless API function.
+Movie Night is one place to collect, share and decide on movies, built for a large desktop screen and low vision. Members search TMDB, keep several watchlists with mood tags and notes, invite friends to a list through a link, ask the "Tonight" picker for up to three suggestions filtered by mood and runtime, mark movies watched with a personal rating and share them to friend groups that each have their own feed. Movie details open as a full page or as a dialog over the current page, and show TMDB, IMDb, Rotten Tomatoes and Metacritic ratings plus where to stream in a configurable region. Movie cards have a quick add button that puts a movie on a list without leaving the page. Display settings offer text sizes from 100% to 200% and system, light, dark or high contrast themes, saved in the browser, and animations are turned off when the system asks for reduced motion.
+
+**Stack:** React **19**, React Router **8**, Vite **8**, Tailwind CSS **4**, shadcn/ui on Base UI, GSAP **3**, Express **5**, MongoDB driver **7**, Zod **4**, TypeScript **6**, deployed as a Vercel SPA plus a single serverless API function.
 
 ---
 
@@ -67,13 +69,15 @@ Playwright starts the Vite dev server on `http://localhost:5173`, or reuses one 
 | `/lists/:id` | One watchlist: items, tags, watched history, share link | Member |
 | `/join/list/:code` | Join a list from an invite link | Member |
 | `/tonight` | "Tonight" picker by list, mood and max runtime | Member |
+| `/tonight/surprise` | Data only: rerolls the surprise pick without reloading the page | Member |
 | `/groups` | Your groups | Member |
 | `/groups/:id` | Group members and feed of shared movies | Member |
+| `/groups/:id/feed` | Data only: loads older feed entries (`?before=`) | Member |
 | `/join/group/:code` | Join a group from an invite link | Member |
-| `/account` | Display settings and account deletion | Member |
+| `/account` | Display settings, log out and account deletion | Member |
 | `*` | Not found | Public |
 
-Invite links opened without a session go through log in / register and come back.
+Invite links opened without a session go through log in / register and come back. Any page can open a movie in a dialog with the `?movie=<tmdbId>` query parameter.
 
 ## Endpoints
 
