@@ -41,6 +41,16 @@ Movie Night is one place to collect, share and decide on movies, built for a lar
 | Unit and integration tests | `pnpm test` |
 | Tests in watch mode | `pnpm test:watch` |
 | Tests with coverage | `pnpm test:coverage` |
+| End-to-end tests (Playwright, manual only) | `pnpm test:e2e` |
+
+### End-to-end tests
+
+A small Playwright suite in `e2e/` is a starting point for browser tests. It covers the log in and register pages, the redirect to log in for member pages and the not found page. It only runs when started by hand: CI and git hooks never run it, and `pnpm test` does not pick it up.
+
+1. Install the Chromium build Playwright uses (once per machine): `pnpm exec playwright install chromium`
+2. Run the suite: `pnpm test:e2e`
+
+Playwright starts the Vite dev server on `http://localhost:5173`, or reuses one that is already running. The tested pages do not need the API, MongoDB or `.env`. Settings live in `playwright.config.ts`. Results go to `test-results/`, and the HTML report goes to `playwright-report/` (open it with `pnpm exec playwright show-report`).
 
 ---
 
@@ -150,7 +160,9 @@ haufe-movie-night/
 │   ├── hooks/ lib/
 │   ├── router.tsx
 │   └── main.tsx
+├── e2e/                    # Playwright end-to-end specs (manual only)
 ├── docs/                   # PRDs, Postman collection
+├── playwright.config.ts
 ├── vercel.json
 └── vite.config.ts
 ```
