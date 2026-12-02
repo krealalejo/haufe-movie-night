@@ -2,9 +2,9 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   Form,
   Link,
+  useFetcher,
   useLoaderData,
   useNavigation,
-  useRevalidator,
   type LoaderFunctionArgs,
 } from 'react-router';
 import { CheckIcon, ShuffleIcon } from 'lucide-react';
@@ -65,6 +65,27 @@ async function loadDetails(items: ListItem[], signal: AbortSignal) {
   return (item: ListItem): TonightPick => ({ item, detail: details.get(item.tmdbId) ?? null });
 }
 
+function pickerFilters(tag: string, runtime: string) {
+  return {
+    tag: tag === ANY ? undefined : tag,
+    maxRuntime: runtime === ANY ? undefined : Number(runtime),
+  };
+}
+
+function surpriseUrl(listId: string, tag: string, runtime: string): string {
+  return `/tonight/surprise?${new URLSearchParams({ list: listId, tag, runtime })}`;
+}
+
+export async function surpriseLoader({ request }: LoaderFunctionArgs): Promise<TonightPick | null> {
+  const params = new URL(request.url).searchParams;
+  const { surprise } = await api.getTonight(
+    params.get('list') ?? '',
+    pickerFilters(params.get('tag') ?? ANY, params.get('runtime') ?? ANY),
+    request.signal,
+  );
+  return surprise && (await loadDetails([surprise], request.signal))(surprise);
+}
+
 export async function tonightLoader({ request }: LoaderFunctionArgs): Promise<TonightData> {
   const params = new URL(request.url).searchParams;
   const lists = await api.getLists(request.signal);
@@ -82,14 +103,7 @@ export async function tonightLoader({ request }: LoaderFunctionArgs): Promise<To
     ? requestedRuntime
     : ANY;
 
-  const picks = await api.getTonight(
-    listId,
-    {
-      tag: tag === ANY ? undefined : tag,
-      maxRuntime: runtime === ANY ? undefined : Number(runtime),
-    },
-    request.signal,
-  );
+  const picks = await api.getTonight(listId, pickerFilters(tag, runtime), request.signal);
   const toPick = await loadDetails(
     picks.surprise ? [...picks.picks, picks.surprise] : picks.picks,
     request.signal,
@@ -283,22 +297,24 @@ function Landing({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 interface SurpriseProps {
-  pick: TonightPick;
+  first: TonightPick;
   pool: ListItem[];
   listId: string;
+  rerollUrl: string;
 }
 
-function Surprise({ pick, pool, listId }: Readonly<SurpriseProps>) {
+function Surprise({ first, pool, listId, rerollUrl }: Readonly<SurpriseProps>) {
   const [shown, setShown] = useState(false);
   const [spinning, setSpinning] = useState(false);
-  const revalidator = useRevalidator();
-  const loading = revalidator.state === 'loading';
+  const reroll = useFetcher<TonightPick | null>();
+  const pick = reroll.data ?? first;
+  const loading = reroll.state !== 'idle';
   const shuffling = spinning || loading;
   const showReel = shown && (spinning || (loading && motionAllowed() && pool.length > 1));
 
   function draw() {
     if (shown) {
-      void revalidator.revalidate();
+      void reroll.load(rerollUrl);
     }
     setShown(true);
     if (motionAllowed() && pool.length > 1) {
@@ -341,7 +357,13 @@ function uniqueItems(picks: TonightPick[]): ListItem[] {
   return [...seen.values()];
 }
 
-function Results({ result, listId }: Readonly<{ result: TonightResult; listId: string }>) {
+interface ResultsProps {
+  result: TonightResult;
+  listId: string;
+  rerollUrl: string;
+}
+
+function Results({ result, listId, rerollUrl }: Readonly<ResultsProps>) {
   return (
     <>
       <section aria-labelledby="picks-heading" className="flex flex-col gap-4">
@@ -374,9 +396,10 @@ function Results({ result, listId }: Readonly<{ result: TonightResult; listId: s
       </section>
       {result.surprise && (
         <Surprise
-          pick={result.surprise}
+          first={result.surprise}
           pool={uniqueItems([...result.picks, result.surprise])}
           listId={listId}
+          rerollUrl={rerollUrl}
         />
       )}
     </>
@@ -408,7 +431,12 @@ export function TonightPage() {
     <div className="flex flex-col gap-10">
       <PageHeading>What to watch tonight</PageHeading>
       <FilterForm key={filtersKey} data={data} />
-      <Results key={filtersKey} result={data.result} listId={data.listId} />
+      <Results
+        key={filtersKey}
+        result={data.result}
+        listId={data.listId}
+        rerollUrl={surpriseUrl(data.listId, data.tag, data.runtime)}
+      />
     </div>
   );
 }

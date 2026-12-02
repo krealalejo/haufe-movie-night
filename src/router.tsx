@@ -85,6 +85,14 @@ const appRoutes: RouteObject[] = [
                 },
               },
               {
+                path: 'tonight/surprise',
+                shouldRevalidate: () => false,
+                lazy: async () => {
+                  const page = await import('@/pages/tonight/TonightPage');
+                  return { loader: page.surpriseLoader };
+                },
+              },
+              {
                 path: 'search',
                 lazy: async () => {
                   const page = await import('@/pages/search/SearchPage');
