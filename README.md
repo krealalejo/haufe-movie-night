@@ -18,7 +18,7 @@ Movie Night is one place to collect, share and decide on movies, built for a lar
 
 ## Quick Start
 
-1. Copy `.env.example` to `.env` and set the required variables (the dev API loads `.env`).
+1. Copy `env.example` to `.env` and set the required variables (the dev API loads `.env`).
 2. Install dependencies: `pnpm install`
 3. Run the API and the web app together: `pnpm dev`
 4. Access the app at `http://localhost:5173` (Vite proxies `/api` to the API on port `3001`).
