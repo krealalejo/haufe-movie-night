@@ -81,11 +81,12 @@ describe('GroupPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Load older' }));
 
-    const firstNew = await screen.findByRole('link', { name: `Movie ${FEED_PAGE_SIZE}` });
+    expect(await screen.findByText('That is everything shared in this group.')).toBeInTheDocument();
+    const feed = within(screen.getByRole('region', { name: 'Shared movies' }));
+    const firstNew = feed.getByRole('link', { name: `Movie ${FEED_PAGE_SIZE}` });
     await waitFor(() => expect(firstNew).toHaveFocus());
-    expect(screen.getAllByRole('article')).toHaveLength(FEED_PAGE_SIZE + 5);
+    expect(feed.getAllByRole('article')).toHaveLength(FEED_PAGE_SIZE + 5);
     expect(screen.queryByRole('button', { name: 'Load older' })).not.toBeInTheDocument();
-    expect(screen.getByText('That is everything shared in this group.')).toBeInTheDocument();
     const olderRequest = requests.find((request) => request.url.searchParams.has('before'));
     expect(olderRequest?.url.searchParams.get('before')).toBe(first.at(-1)?.sharedAt);
     await expectNoAxeViolations(container);
