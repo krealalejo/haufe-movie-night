@@ -34,7 +34,7 @@ const appRoutes: RouteObject[] = [
             action: registerAction,
           },
           {
-            loader: requireSession,
+            middleware: [requireSession],
             children: [
               {
                 index: true,

@@ -1,4 +1,4 @@
-import { redirect, type LoaderFunctionArgs } from 'react-router';
+import { redirect, type MiddlewareFunction } from 'react-router';
 import { sessionStore } from './store';
 
 export function safeNext(value: string | null | undefined): string {
@@ -20,10 +20,9 @@ export function authUrl(page: '/login' | '/register', next: string | null): stri
   return target === '/' ? page : `${page}?next=${encodeURIComponent(target)}`;
 }
 
-export function requireSession({ request }: LoaderFunctionArgs) {
+export const requireSession: MiddlewareFunction = ({ request }) => {
   if (!sessionStore.get()) {
     const url = new URL(request.url);
     throw redirect(authUrl('/login', url.pathname + url.search));
   }
-  return null;
-}
+};
