@@ -222,8 +222,14 @@ describe('TonightPage', () => {
   });
 
   it('reveals a surprise pick and draws again', async () => {
-    const { requests } = mockTonight();
-    const { user, container } = renderApp('/tonight');
+    let draws = 0;
+    const { requests } = mockTonight({
+      'GET /api/lists/list-1/tonight': () => {
+        draws += 1;
+        return { body: draws === 1 ? PICKS : { ...PICKS, surprise: ALIEN_ITEM } };
+      },
+    });
+    const { user, container } = renderApp('/tonight?tag=scary&runtime=120');
 
     const surprise = await screen.findByRole('region', { name: 'Can’t decide?' });
     expect(within(surprise).queryByRole('article')).not.toBeInTheDocument();
@@ -233,10 +239,18 @@ describe('TonightPage', () => {
     expect(within(surprise).getByText('Surprise pick: Arrival')).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
+    const loaded = requests.length;
     await user.click(within(surprise).getByRole('button', { name: 'Surprise me again' }));
 
-    await waitFor(() => expect(tonightQueries(requests)).toHaveLength(2));
-    expect(within(surprise).getByRole('heading', { name: 'Arrival' })).toBeInTheDocument();
+    expect(await within(surprise).findByText('Surprise pick: Alien')).toBeInTheDocument();
+    expect(within(surprise).getByRole('heading', { name: 'Alien' })).toBeInTheDocument();
+    expect(
+      requests.slice(loaded).map((request) => `${request.method} ${request.url.pathname}`),
+    ).toEqual(['GET /api/lists/list-1/tonight', 'GET /api/movies/348']);
+    expect(tonightQueries(requests)).toEqual([
+      { tag: 'scary', maxRuntime: '120' },
+      { tag: 'scary', maxRuntime: '120' },
+    ]);
   });
 
   it('shuffles the candidates before landing on the surprise pick', async () => {

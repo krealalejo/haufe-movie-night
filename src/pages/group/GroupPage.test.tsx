@@ -149,6 +149,12 @@ describe('GroupPage', () => {
 
     expect(await screen.findByText('Added Alien to With Sam')).toBeInTheDocument();
     expect(requests.find((request) => request.method === 'POST')?.body).toEqual({ tmdbId: 348 });
+    expect(requests.map((request) => `${request.method} ${request.url.pathname}`)).toEqual([
+      'GET /api/groups/group-1',
+      'GET /api/groups/group-1/feed',
+      'GET /api/lists',
+      'POST /api/lists/list-1/items',
+    ]);
   });
 
   it('adds a shared movie to another list', async () => {
