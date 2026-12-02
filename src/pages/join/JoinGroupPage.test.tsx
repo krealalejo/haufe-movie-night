@@ -74,7 +74,10 @@ describe('JoinGroupPage', () => {
     const { user, router } = renderApp(`/join/group/${CODE}`, { session: null });
 
     await user.click(await screen.findByRole('link', { name: 'Create an account' }));
-    await user.type(await screen.findByRole('textbox', { name: 'Username' }), 'Ada');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your Movie Night account' }),
+    ).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Username' }), 'Ada');
     await user.type(screen.getByLabelText('Password'), 'password123');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
