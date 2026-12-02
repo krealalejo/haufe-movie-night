@@ -3,6 +3,7 @@ import { AppShell } from '@/components/AppShell';
 import { RouteError } from '@/components/RouteError';
 import { onlyMovieParamChanged } from '@/components/MovieLink';
 import { LoadingState } from '@/components/states';
+import { keepsPageData } from '@/lib/revalidation';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 import { requireSession } from '@/session/guard';
 import {
@@ -159,13 +160,16 @@ const appRoutes: RouteObject[] = [
 ];
 
 /**
- * Opening or closing the movie dialog only changes the `movie` search params; the page under it
- * keeps its data instead of reloading.
+ * Opening or closing the movie dialog only changes the `movie` search params, and some actions
+ * change nothing the page shows; in both cases the page keeps its data instead of reloading.
  */
-function withMovieDialog(route: RouteObject): RouteObject {
+function withKeptPageData(route: RouteObject): RouteObject {
   const own = route.shouldRevalidate;
   const shouldRevalidate: ShouldRevalidateFunction = (args) => {
     if (!args.formMethod && onlyMovieParamChanged(args.currentUrl, args.nextUrl)) {
+      return false;
+    }
+    if (keepsPageData(args.actionResult)) {
       return false;
     }
     return own ? own(args) : args.defaultShouldRevalidate;
@@ -173,10 +177,10 @@ function withMovieDialog(route: RouteObject): RouteObject {
   if (route.index) {
     return { ...route, shouldRevalidate };
   }
-  return { ...route, shouldRevalidate, children: route.children?.map(withMovieDialog) };
+  return { ...route, shouldRevalidate, children: route.children?.map(withKeptPageData) };
 }
 
-export const routes: RouteObject[] = appRoutes.map(withMovieDialog);
+export const routes: RouteObject[] = appRoutes.map(withKeptPageData);
 
 export function createAppRouter() {
   return createBrowserRouter(routes);

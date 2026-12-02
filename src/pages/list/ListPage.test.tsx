@@ -344,6 +344,11 @@ describe('Share dialog', () => {
       comment: 'Loved it',
       rating: 5,
     });
+    expect(requests.map((request) => `${request.method} ${request.url.pathname}`)).toEqual([
+      'GET /api/lists/list-1',
+      'GET /api/groups',
+      'POST /api/shares',
+    ]);
   });
 
   it('picks the only group by default', async () => {

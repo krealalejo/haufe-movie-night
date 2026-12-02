@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { keepPageData } from '@/lib/revalidation';
 import { ShareCard } from './ShareCard';
 
 export const FEED_PAGE_SIZE = 30;
@@ -66,7 +67,7 @@ export async function groupAction({ request }: ActionFunctionArgs): Promise<Feed
     const list = await api.addListItem(listId, { tmdbId });
     const message = `Added ${title} to ${list.name}`;
     announce(message);
-    return { done: message };
+    return keepPageData({ done: message });
   } catch (error) {
     if (error instanceof ApiError) {
       return { error: error.message };

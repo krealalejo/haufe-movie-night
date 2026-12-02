@@ -18,6 +18,7 @@ import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
 import { useEntrance } from '@/lib/motion';
+import { keepPageData } from '@/lib/revalidation';
 import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
 import { ListItemCard } from './ListItemCard';
@@ -77,7 +78,8 @@ export async function listAction({ params, request }: ActionFunctionArgs): Promi
   try {
     const message = await runIntent(params.id ?? '', form);
     announce(message);
-    return { done: message };
+    const result = { done: message };
+    return form.get('intent') === 'share' ? keepPageData(result) : result;
   } catch (error) {
     if (error instanceof ApiError) {
       return { error: error.message };
