@@ -8,6 +8,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useEntrance } from '@/lib/motion';
+
+function ResultList({
+  results,
+  listId,
+}: Readonly<{ results: MovieSummary[]; listId: string | null }>) {
+  const listRef = useEntrance<HTMLUListElement>(results.map((movie) => movie.tmdbId));
+  return (
+    <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {results.map((movie) => (
+        <li key={movie.tmdbId} data-key={movie.tmdbId}>
+          <MovieCard movie={movie} listId={listId} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 interface SearchData {
   query: string;
@@ -75,13 +92,7 @@ export function SearchPage() {
               <p>Check the spelling or try a shorter title.</p>
             </EmptyState>
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((movie) => (
-                <li key={movie.tmdbId}>
-                  <MovieCard movie={movie} listId={listId} />
-                </li>
-              ))}
-            </ul>
+            <ResultList results={results} listId={listId} />
           )}
         </section>
       )}

@@ -14,6 +14,10 @@ export const SECTION_HEADING = 'text-h3 sm:text-h2';
 export const TAG_PILL =
   'inline-flex min-h-8 items-center rounded-pill border border-border bg-secondary px-3 text-[0.9375rem] font-semibold text-secondary-foreground contrast:border-foreground';
 
+/** A small count shown on a card, such as "2 to watch". */
+export const STAT_CHIP =
+  'inline-flex min-h-8 items-center rounded-pill bg-secondary px-3 text-meta text-secondary-foreground contrast:border contrast:border-foreground';
+
 /** A selectable filter pill (link or button) with the current one filled amber. */
 export const FILTER_PILL =
   'inline-flex min-h-11 items-center rounded-pill border-2 border-input px-4 font-semibold text-foreground no-underline transition-colors duration-150 ease-out hover:border-foreground aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground';

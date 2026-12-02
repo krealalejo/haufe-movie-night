@@ -12,7 +12,7 @@ describe('ListsPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'My lists' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('My lists · Movie Night'));
     const items = within(screen.getByRole('region', { name: 'Your lists' })).getAllByRole(
-      'listitem',
+      'article',
     );
     expect(items).toHaveLength(2);
     const [first, second] = items as [HTMLElement, HTMLElement];
@@ -20,9 +20,11 @@ describe('ListsPage', () => {
       'href',
       '/lists/list-1',
     );
-    expect(first).toHaveTextContent('3 movies to watch, 1 watched');
+    expect(within(first).getByRole('list', { name: 'Counts' })).toHaveTextContent(
+      '3 to watch1 watched2 members',
+    );
     expect(first).toHaveTextContent('2 members');
-    expect(second).toHaveTextContent('0 movies to watch, 4 watched');
+    expect(second).toHaveTextContent('0 to watch4 watched');
     expect(second).toHaveTextContent('1 member');
     expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('aria-current', 'page');
     await expectNoAxeViolations(container);

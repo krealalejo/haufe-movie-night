@@ -228,6 +228,15 @@
   line-height: 1.4;
 }
 
+@keyframes nav-progress {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

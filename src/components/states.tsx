@@ -1,8 +1,37 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export function LoadingState({ label = 'Loading…' }: Readonly<{ label?: string }>) {
-  return <output className="block text-muted-foreground">{label}</output>;
+const SKELETON = 'rounded-sm bg-muted motion-safe:animate-pulse contrast:border';
+
+interface LoadingStateProps {
+  label?: string;
+  variant?: 'lines' | 'detail';
+}
+
+export function LoadingState({
+  label = 'Loading…',
+  variant = 'lines',
+}: Readonly<LoadingStateProps>) {
+  const lines = (
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <span className={cn(SKELETON, 'h-8 w-3/5')} />
+      <span className={cn(SKELETON, 'h-4 w-2/5')} />
+      <span className={cn(SKELETON, 'h-4 w-full')} />
+      <span className={cn(SKELETON, 'h-4 w-4/5')} />
+    </div>
+  );
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <output className="sr-only">{label}</output>
+      <div aria-hidden="true" className="flex w-full flex-wrap gap-6">
+        {variant === 'detail' && (
+          <span className={cn(SKELETON, 'aspect-2/3 w-40 shrink-0 rounded-lg sm:w-56')} />
+        )}
+        {lines}
+      </div>
+    </div>
+  );
 }
 
 export function EmptyState({ title, children }: Readonly<{ title: string; children?: ReactNode }>) {

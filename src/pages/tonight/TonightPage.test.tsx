@@ -3,6 +3,7 @@ import type { TonightPicks, WatchList } from '../../../shared/types';
 import { expectNoAxeViolations } from '@/test/axe';
 import { mockApi, type RecordedRequest } from '@/test/fetchMock';
 import { ALIEN_DETAIL, fullList, HEAT, LISTS, listItem, watchList } from '@/test/fixtures';
+import { allowMotion } from '@/test/motion';
 import { renderApp } from '@/test/render';
 
 const ALIEN_ITEM = listItem();
@@ -235,6 +236,25 @@ describe('TonightPage', () => {
     await user.click(within(surprise).getByRole('button', { name: 'Surprise me again' }));
 
     await waitFor(() => expect(tonightQueries(requests)).toHaveLength(2));
+    expect(within(surprise).getByRole('heading', { name: 'Arrival' })).toBeInTheDocument();
+  });
+
+  it('shuffles the candidates before landing on the surprise pick', async () => {
+    allowMotion();
+    mockTonight();
+    const { user } = renderApp('/tonight');
+
+    const surprise = await screen.findByRole('region', { name: 'Can’t decide?' });
+    await user.click(within(surprise).getByRole('button', { name: 'Surprise me' }));
+
+    expect(within(surprise).getByText('Shuffling…')).toBeInTheDocument();
+    expect(within(surprise).getByRole('button', { name: 'Surprise me again' })).toBeDisabled();
+    expect(within(surprise).queryByText('Surprise pick: Arrival')).not.toBeInTheDocument();
+
+    expect(
+      await within(surprise).findByText('Surprise pick: Arrival', undefined, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(within(surprise).queryByText('Shuffling…')).not.toBeInTheDocument();
     expect(within(surprise).getByRole('heading', { name: 'Arrival' })).toBeInTheDocument();
   });
 

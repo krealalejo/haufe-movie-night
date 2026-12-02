@@ -17,6 +17,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { announce } from '@/hooks/useAnnouncer';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { useEntrance } from '@/lib/motion';
 import { uniqueTags } from '@/lib/tags';
 import { cn } from '@/lib/utils';
 import { ListItemCard } from './ListItemCard';
@@ -132,6 +133,7 @@ interface ItemSectionProps {
 }
 
 function ItemSection({ id, title, items, listId, empty }: Readonly<ItemSectionProps>) {
+  const listRef = useEntrance<HTMLUListElement>(items.map((item) => item.tmdbId));
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <h2 id={id} className={SECTION_HEADING}>
@@ -143,9 +145,9 @@ function ItemSection({ id, title, items, listId, empty }: Readonly<ItemSectionPr
       {items.length === 0 ? (
         <p className="text-muted-foreground">{empty}</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul ref={listRef} className="flex flex-col gap-4">
           {items.map((item) => (
-            <li key={item.tmdbId}>
+            <li key={item.tmdbId} data-key={item.tmdbId}>
               <ListItemCard item={item} listId={listId} />
             </li>
           ))}

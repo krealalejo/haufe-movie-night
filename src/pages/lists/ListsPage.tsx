@@ -3,10 +3,11 @@ import type { ListSummary } from '../../../shared/types';
 import { api } from '@/api/endpoints';
 import { CreateByNameForm, createByName } from '@/components/CreateByNameForm';
 import { CollectionCard } from '@/components/CollectionCard';
-import { CARD, PageHeader } from '@/components/layout';
+import { CARD, PageHeader, STAT_CHIP } from '@/components/layout';
 import { EmptyState } from '@/components/states';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { plural } from '@/lib/format';
+import { useEntrance } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 export function listsLoader({ request }: LoaderFunctionArgs): Promise<ListSummary[]> {
@@ -29,19 +30,20 @@ export function listsAction({ request }: ActionFunctionArgs) {
 function ListCard({ list }: Readonly<{ list: ListSummary }>) {
   return (
     <CollectionCard name={list.name} href={listHref(list.id)}>
-      <p>
-        {plural(list.pendingCount, 'movie to watch', 'movies to watch')},{' '}
-        {plural(list.watchedCount, 'watched', 'watched')}
-      </p>
-      <p className="text-meta text-muted-foreground">
-        {plural(list.memberCount, 'member', 'members')}
-      </p>
+      <ul aria-label="Counts" className="flex flex-wrap gap-2">
+        <li className={cn(STAT_CHIP, 'bg-primary-soft font-semibold text-primary-ink')}>
+          {plural(list.pendingCount, 'to watch', 'to watch')}
+        </li>
+        <li className={STAT_CHIP}>{plural(list.watchedCount, 'watched', 'watched')}</li>
+        <li className={STAT_CHIP}>{plural(list.memberCount, 'member', 'members')}</li>
+      </ul>
     </CollectionCard>
   );
 }
 
 export function ListsPage() {
   const lists = useLoaderData<ListSummary[]>();
+  const listRef = useEntrance<HTMLUListElement>(lists.map((list) => list.id));
   usePageTitle('My lists');
 
   return (
@@ -61,9 +63,9 @@ export function ListsPage() {
           <h2 id="lists-heading" className="sr-only">
             Your lists
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul ref={listRef} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {lists.map((list) => (
-              <li key={list.id}>
+              <li key={list.id} data-key={list.id}>
                 <ListCard list={list} />
               </li>
             ))}

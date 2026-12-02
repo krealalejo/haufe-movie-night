@@ -8,6 +8,12 @@ describe('state components', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading lists…');
   });
 
+  it('draws a skeleton that screen readers skip', () => {
+    const { container } = render(<LoadingState label="Loading movie…" variant="detail" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading movie…');
+    expect(container.querySelector('[aria-hidden="true"]')?.children.length).toBe(2);
+  });
+
   it('renders an empty state with its content', () => {
     render(
       <EmptyState title="No lists yet">
